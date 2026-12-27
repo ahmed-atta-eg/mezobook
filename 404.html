@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ميزوبوك — تحويل للنسخة الأحدث</title>
+<style>
+  body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f5f7f6;color:#12211d;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
+  .card{background:#fff;border:1px solid #e3e8e6;border-radius:16px;padding:26px 22px;max-width:520px;width:calc(100% - 32px);text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+  h1{font-size:19px;margin:0 0 8px}
+  p{font-size:14px;line-height:1.8;color:#4a5a55;margin:0 0 16px}
+  a{display:inline-block;background:#0E6F5C;color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:700}
+  .small{font-size:12px;color:#7a8a85;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>الصفحة اللي طلبتها مش موجودة — بنوديك على النسخة الأحدث</h1>
+  <p id="msg">لو مافيش تحويل تلقائي، اضغط الزرار تحت.</p>
+  <a id="go" href="/mezobook/">فتح ميزوبوك</a>
+  <div class="small">لو اللينك قديم، هنوديك على آخر نسخة من نفس البرنامج.</div>
+</div>
+<script>
+(function () {
+  var p = (location.pathname || '').toLowerCase();
+  var latest = {
+    bookSetup: '/mezobook/dl/MezoBook-Setup-2.0.14.exe',
+    gerdSetup: '/mezobook/dl/MezoGerd-Setup-2.0.14.exe',
+    bookApk: '/mezobook/dl/MezoBook-2.0.9.apk',
+    gerdApk: '/mezobook/dl/MezoGerd-1.0.3.apk'
+  };
+  var target = '';
+  if (p.indexOf('/dl/') >= 0) {
+    if (/mezobook-setup|mezobook-2\.0\.\d+\.exe|mezobook.*\.exe/.test(p)) target = latest.bookSetup;
+    else if (/mezogerd-setup|gerd.*setup.*\.exe/.test(p)) target = latest.gerdSetup;
+    else if (/mezogerd.*\.apk/.test(p)) target = latest.gerdApk;
+    else if (/mezobook.*\.apk/.test(p)) target = latest.bookApk;
+    else target = '/mezobook/dl/';
+  }
+  if (target) {
+    document.getElementById('go').setAttribute('href', target);
+    document.getElementById('go').textContent = 'تحميل آخر نسخة';
+    document.getElementById('msg').textContent = 'بنجهّز آخر نسخة ليك…';
+    location.replace(target);
+  }
+})();
+</script>
+</body>
+</html>
