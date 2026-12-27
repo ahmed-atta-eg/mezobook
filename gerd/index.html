@@ -5235,6 +5235,34 @@ function mbUpdSeen(info) {
     if (seen !== info.version) localStorage.setItem('mb-seen-ver', info.version);
   } catch (e) {}
 }
+function mbUpdatedToast() {
+  var el = document.createElement('div');
+  el.textContent = 'تم التحديث';
+  el.style.cssText = 'position:fixed;top:10px;left:50%;transform:translate(-50%,-160%);z-index:2147483000;background:#fff;color:#12211d;font:600 12px/1 system-ui,-apple-system,sans-serif;padding:7px 14px;border-radius:999px;border:1px solid #e3e8e6;box-shadow:0 2px 8px rgba(15,23,42,.12);transition:transform .22s ease,opacity .3s ease;opacity:0';
+  document.body.appendChild(el);
+  requestAnimationFrame(function () {
+    el.style.transform = 'translate(-50%,0)';
+    el.style.opacity = '1';
+  });
+  setTimeout(function () {
+    el.style.transform = 'translate(-50%,-160%)';
+    el.style.opacity = '0';
+    setTimeout(function () { try { el.remove(); } catch (e) {} }, 400);
+  }, 2500);
+}
+function mbCheckUpdated() {
+  try {
+    fetch('web-build.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (j) {
+      if (!j || !j.stamp) return;
+      var prev = null;
+      try { prev = localStorage.getItem('mb-seen-stamp'); } catch (e) {}
+      try { localStorage.setItem('mb-seen-stamp', String(j.stamp)); } catch (e) {}
+      if (prev && prev !== String(j.stamp)) mbUpdatedToast();
+    }).catch(function () {});
+  } catch (e) {}
+}
 function mbUpdPaint() {
   if (!window.mezobook || !window.mezobook.updateInfo) return;
   window.mezobook.updateInfo().then(function (info) {
@@ -5251,6 +5279,7 @@ if (window.mezobook && window.mezobook.updateInfo) {
   }, true);
   setTimeout(mbUpdPaint, 1500);
   setInterval(mbUpdPaint, 30000);
+  setTimeout(mbCheckUpdated, 900);
 }
 
 </script>
