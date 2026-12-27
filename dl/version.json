@@ -1,14 +1,16 @@
 {
   "windows": {
     "MezoGerd": {
-      "version": "2.0.14",
-      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-Setup-2.0.14.exe",
-      "sha256": "0dfc12283dc7b5a2440f996324f35f63d9295ce159ea40edc277503a921d5347"
+      "version": "2.0.15",
+      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-Setup-2.0.15.exe",
+      "sha256": "1b699e54384635a5a50ed02f4ea7c7e6fd547accaff067323d6f7749cef741c0",
+      "bytes": 97143323
     },
     "MezoBook": {
-      "version": "2.0.14",
-      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoBook-Setup-2.0.14.exe",
-      "sha256": "43563d6d60572831286771476ce97b04fde3903ffc79f391d6e3f685c5116398"
+      "version": "2.0.15",
+      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoBook-Setup-2.0.15.exe",
+      "sha256": "b4d4961e91dd077314447295741a5f3a105e07bad9dd539b6498c0fb5938d60c",
+      "bytes": 97095607
     }
   },
   "android": {
@@ -16,14 +18,16 @@
     "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoBook-2.0.9.apk",
     "sha256": "bc9335dee1e734609c55a32c136dac562949610461b59803054494f2e7f57cfb",
     "gerd_android": {
-      "version": "1.0.3",
-      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.3.apk",
-      "sha256": "8600b6ba87d3bb57ca6bf046b1fdbf0724d25662f4f9bce741380d1850056a2b"
+      "version": "1.0.4",
+      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.4.apk",
+      "sha256": "9b7d2be830e0d49eada6715769b556bd0c4c355ca71e4a0c53bace33f813886d",
+      "bytes": 629248
     }
   },
   "gerd_android": {
-    "version": "1.0.3",
-    "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.3.apk",
-    "sha256": "8600b6ba87d3bb57ca6bf046b1fdbf0724d25662f4f9bce741380d1850056a2b"
+    "version": "1.0.4",
+    "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.4.apk",
+    "sha256": "9b7d2be830e0d49eada6715769b556bd0c4c355ca71e4a0c53bace33f813886d",
+    "bytes": 629248
   }
 }

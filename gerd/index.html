@@ -613,8 +613,7 @@ label.btn{cursor:pointer}
     <button class="btn btn-sm" id="btn-baks">النسخ المحفوظة</button>
     <button class="btn btn-sm" id="btn-trash">المحذوفين</button>
     <input type="file" id="restore-file" accept="application/json,.json" hidden>
-    <button class="btn btn-sm" id="btn-clear">امسح كل حاجة</button>
-    <button class="btn btn-sm" id="btn-logout">خروج</button>
+    <button class="btn btn-sm" id="btn-settings">الإعدادات</button>
   </footer>
 </div>
 <div id="modal-host"></div>
@@ -4032,6 +4031,30 @@ function askConfirm(text, onYes) {
   const y = $('#ask-yes'); if (y) y.focus();
 }
 
+function openSettings() {
+  const host = $('#modal-host');
+  if (!host) return;
+  host.innerHTML = '<div class="modal"><div class="modal-card">' +
+    '<div class="modal-head"><h3>الإعدادات</h3><button class="btn btn-sm" style="margin-inline-start:auto" data-close>✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee">' +
+        '<div style="flex:1"><b>الحساب</b><div style="font-size:12px;opacity:.7">تسجيل الخروج من الجهاز ده — البيانات بتفضل محفوظة</div></div>' +
+        '<button class="btn btn-sm" id="set-logout">خروج</button></div>' +
+      '<div style="display:flex;align-items:center;gap:12px;padding:12px 0">' +
+        '<div style="flex:1"><b>مسح كل البيانات</b><div style="font-size:12px;opacity:.7">بيمسح كل الأصناف والحركات من الجهاز. بناخد نسخة احتياطية تلقائي قبل المسح.</div></div>' +
+        '<button class="btn btn-sm" id="set-clear" style="color:#b42318;border-color:#e7b4ae">مسح كل حاجة</button></div>' +
+    '</div></div></div>';
+}
+function askWipe() {
+  const host = $('#modal-host');
+  if (!host) return;
+  host.innerHTML = '<div class="modal"><div class="modal-card ask">' +
+    '<div class="modal-head"><h3>تأكيد المسح</h3><button class="btn btn-sm" style="margin-inline-start:auto" data-close>✕</button></div>' +
+    '<div class="modal-body"><div class="ask-text">ده هيمسح كل الأصناف والحركات من الجهاز. عشان نكمل، اكتب كلمة <b>امسح</b> تحت.</div>' +
+    '<input id="wipe-word" type="text" autocomplete="off" style="margin-top:10px;width:100%;padding:10px;border:1px solid #ddd;border-radius:10px"></div>' +
+    '<div class="modal-foot"><button class="btn" data-close>إلغاء</button><button class="btn btn-primary" id="wipe-go">امسح</button></div></div></div>';
+  const i = $('#wipe-word'); if (i) i.focus();
+}
 function priceRows(it) {
   return ((it && it.prices) || []).slice().reverse();
 }
@@ -4668,7 +4691,26 @@ document.addEventListener('click', (e) => {
   if (t.closest('#btn-print')) { printCurrent(); return; }
   if (t.closest('#btn-xls')) { exportCsv(); return; }
   if (t.closest('#btn-seed')) { askConfirm('يرجّع البيانات التجريبية ويمسح اللي انت ضفته؟', () => { seed(); render(); toast('رجعت البيانات التجريبية'); }); return; }
-  if (t.closest('#btn-clear')) { askConfirm('يمسح كل الأصناف والحركات من الجهاز؟', () => { S.items = []; S.moves = []; save(); render(); toast('اتمسح كله'); }); return; }
+  if (t.closest('#btn-settings')) { openSettings(); return; }
+  if (t.closest('#set-logout')) {
+    askConfirm('تسجيل الخروج؟ البيانات هتفضل محفوظة على الجهاز.', () => {
+      closeModal();
+      if (DB) DB.signOut();
+      try { localStorage.removeItem('gerd-session'); } catch (e) {}
+      renderLogin();
+      clearStaleCaches(); askSwUpdate(); forceVersionCheck();
+    });
+    return;
+  }
+  if (t.closest('#set-clear')) { askWipe(); return; }
+  if (t.closest('#wipe-go')) {
+    const w = (($('#wipe-word') || {}).value || '').trim();
+    if (w !== 'امسح') { toast('اكتب كلمة «امسح» عشان نكمل'); return; }
+    backupNow();
+    S.items = []; S.moves = []; S.counted = {};
+    save(); closeModal(); render(); toast('اتمسح كله — والنسخة الاحتياطية اتنزلت قبل المسح');
+    return;
+  }
 });
 
 /* إعادة رسم جسم الشاشة بس. الخانة اللي بتتكتب فيها بتفضل زي ما هي،
