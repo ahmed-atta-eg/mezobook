@@ -1,16 +1,16 @@
 {
   "windows": {
     "MezoGerd": {
-      "version": "2.0.20",
-      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-Setup-2.0.20.exe",
-      "sha256": "1b2d017390b86fc5e9c11e13e17be581cbd756a9f2a1277901d5bcdd97da5f32",
-      "bytes": 97143971
+      "version": "2.0.24",
+      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-Setup-2.0.24.exe",
+      "sha256": "c06dcb413fb91fe2938b7818e8b29834587b192d5d3a567a05f56aaacc17ca81",
+      "bytes": 97141822
     },
     "MezoBook": {
-      "version": "2.0.20",
-      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoBook-Setup-2.0.20.exe",
-      "sha256": "9417f08392f1038b513edf9cce05a82a8ccea5d99e8944a92a0e78fc1c72e8c0",
-      "bytes": 97079000
+      "version": "2.0.24",
+      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoBook-Setup-2.0.24.exe",
+      "sha256": "3f6d9633c028572ebf328c3df0cec36ccac70a14367915511a169c24b21f200a",
+      "bytes": 97079201
     }
   },
   "android": {

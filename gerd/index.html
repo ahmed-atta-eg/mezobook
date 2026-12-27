@@ -2327,10 +2327,17 @@ function searchAllItems(q) {
 
 function searchResultsBody() {
   const q = (S.q || '').trim();
-  const list = searchAllItems(q);
-  return `
-  <div class="sec"><h2>نتائج «<bdi>${esc(q)}</bdi>»</h2><span class="count">${nf(list.length)} صنف في كل الأقسام</span>
-    <span class="spacer"></span><button class="btn btn-sm" data-clear-q="1">امسح البحث</button></div>
+  const inBrand = !!(S.brand && S.qAllFor !== q);
+  const all = searchAllItems(q);
+  const list = inBrand ? all.filter((i) => brandOf(i) === S.brand) : all;
+  const head = `
+  <div class="sec"><h2>نتائج «<bdi>${esc(q)}</bdi>»${inBrand ? ' في ' + esc(S.brand) : ''}</h2><span class="count">${nf(list.length)} ${inBrand ? 'صنف في ' + esc(S.brand) : 'صنف في كل الأقسام'}</span>
+    <span class="spacer"></span><button class="btn btn-sm" data-clear-q="1">امسح البحث</button></div>`;
+  if (inBrand && !list.length) {
+    return head + `<div class="empty" style="padding:26px 12px;text-align:center">مش موجودة في ${esc(S.brand)}.
+      <div style="margin-top:12px"><button class="btn btn-sm" data-search-all="1">ابحث في كل الماركات</button></div></div>`;
+  }
+  return head + `
   ${list.length ? `<div class="card table-wrap"><table class="items-table">
     <thead><tr><th>الصنف</th><th>القسم / الماركة</th><th class="n">المتبقي</th><th class="n">سعر البيع</th><th class="n">سعر الشراء</th><th></th></tr></thead>
     <tbody>${list.slice(0, 60).map((i) => `<tr>
@@ -4188,6 +4195,14 @@ function openMoveModal(type, itemId) {
 function printHost(html) {
   const h = $('#print-host');
   h.innerHTML = html;
+  if (window.mezobook && window.mezobook.savePdf) {
+    var fname = 'جرد-ومخزون-' + today() + '.pdf';
+    window.mezobook.savePdf(fname).then(function (r) {
+      if (r && r.ok) { toast('اتنزل ملف PDF'); return; }
+      window.print();
+    }).catch(function () { window.print(); });
+    return;
+  }
   window.print();
 }
 
@@ -4552,6 +4567,7 @@ document.addEventListener('click', (e) => {
     });
     return;
   }
+  if (t.closest('[data-search-all]')) { S.qAllFor = (S.q || '').trim(); render(); return; }
   if (t.closest('[data-clear-q]')) { S.q = ''; render(); const el = $('#q'); if (el) el.focus(); return; }
   const emv = t.closest('[data-edit-move]');
   if (emv) { openEditMoveModal(emv.getAttribute('data-edit-move')); return; }
@@ -5160,7 +5176,7 @@ function mbUpdBarSet(info) {
     el = document.createElement('button');
     el.id = 'mb-updbar';
     el.type = 'button';
-    el.style.cssText = 'position:fixed;top:10px;left:50%;transform:translate(-50%,-160%);z-index:2147483000;background:#0E6F5C;color:#fff;font:700 12px/1 system-ui,-apple-system,sans-serif;padding:6px 14px;border:0;border-radius:999px;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.18);transition:transform .22s ease';
+    el.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translate(-50%,180%);z-index:2147483000;background:#12211d;color:#fff;font:600 12px/1 system-ui,-apple-system,sans-serif;padding:8px 16px;border:0;border-radius:999px;cursor:pointer;box-shadow:0 3px 12px rgba(15,23,42,.25);transition:transform .22s ease,opacity .25s ease';
     el.onclick = function () { mbUpdClick(); };
     document.body.appendChild(el);
   }
@@ -5171,7 +5187,7 @@ function mbUpdBarSet(info) {
     el.textContent = 'تحديث';
     el.style.transform = 'translate(-50%,0)';
   } else {
-    el.style.transform = 'translate(-50%,-160%)';
+    el.style.transform = 'translate(-50%,180%)';
   }
 }
 function mbUpdClick() {
@@ -5179,7 +5195,7 @@ function mbUpdClick() {
   if (!el || el.dataset.clickable !== '1' || !window.mezobook) return;
   el.dataset.clickable = '';
   el.style.pointerEvents = 'none';
-  el.style.transform = 'translate(-50%,-160%)';
+  el.style.transform = 'translate(-50%,180%)';
   try { window.mezobook.applyUpdate(); } catch (e) {}
 }
 function mbUpdSeen(info) {
@@ -5192,14 +5208,14 @@ function mbUpdSeen(info) {
 function mbUpdatedToast() {
   var el = document.createElement('div');
   el.textContent = 'تم التحديث';
-  el.style.cssText = 'position:fixed;top:10px;left:50%;transform:translate(-50%,-160%);z-index:2147483000;background:#fff;color:#12211d;font:600 12px/1 system-ui,-apple-system,sans-serif;padding:7px 14px;border-radius:999px;border:1px solid #e3e8e6;box-shadow:0 2px 8px rgba(15,23,42,.12);transition:transform .22s ease,opacity .3s ease;opacity:0';
+  el.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translate(-50%,180%);z-index:2147483000;background:#12211d;color:#fff;font:600 12px/1 system-ui,-apple-system,sans-serif;padding:8px 16px;border-radius:999px;border:0;box-shadow:0 3px 12px rgba(15,23,42,.25);transition:transform .22s ease,opacity .3s ease;opacity:0';
   document.body.appendChild(el);
   requestAnimationFrame(function () {
     el.style.transform = 'translate(-50%,0)';
     el.style.opacity = '1';
   });
   setTimeout(function () {
-    el.style.transform = 'translate(-50%,-160%)';
+    el.style.transform = 'translate(-50%,180%)';
     el.style.opacity = '0';
     setTimeout(function () { try { el.remove(); } catch (e) {} }, 400);
   }, 2500);
