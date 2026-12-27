@@ -1,16 +1,16 @@
 {
   "windows": {
     "MezoGerd": {
-      "version": "2.0.16",
-      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-Setup-2.0.16.exe",
-      "sha256": "447e48c640552fb2b8ce0698d7da45d6359080713ab3881cf721211258192e92",
-      "bytes": 97143733
+      "version": "2.0.17",
+      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-Setup-2.0.17.exe",
+      "sha256": "8b01ba27d0333d9bdd59ffd409196683a473e29b3a28f19f15244653897fa905",
+      "bytes": 97143075
     },
     "MezoBook": {
-      "version": "2.0.16",
-      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoBook-Setup-2.0.16.exe",
-      "sha256": "f295f3d78b580c2e1529e727f3c06cf784cc61e911e47975d78c583eaa2fc9d2",
-      "bytes": 97076869
+      "version": "2.0.17",
+      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoBook-Setup-2.0.17.exe",
+      "sha256": "657fd44fe8f6b176af8c6976fac4a5e5257877ff4dcd135701e3677b79df494f",
+      "bytes": 97076523
     }
   },
   "android": {
@@ -18,16 +18,16 @@
     "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoBook-2.0.9.apk",
     "sha256": "bc9335dee1e734609c55a32c136dac562949610461b59803054494f2e7f57cfb",
     "gerd_android": {
-      "version": "1.0.5",
-      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.5.apk",
-      "sha256": "9ad3e4715c64d217c3932033c3db6cbbdf0fa3cae685a3183cd6fe4ef5c92d72",
+      "version": "1.0.6",
+      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.6.apk",
+      "sha256": "8ccb9f66b46f5db6bed919a8d50d5718ef12ea3cebbda580d631714929ba5141",
       "bytes": 629248
     }
   },
   "gerd_android": {
-    "version": "1.0.5",
-    "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.5.apk",
-    "sha256": "9ad3e4715c64d217c3932033c3db6cbbdf0fa3cae685a3183cd6fe4ef5c92d72",
+    "version": "1.0.6",
+    "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.6.apk",
+    "sha256": "8ccb9f66b46f5db6bed919a8d50d5718ef12ea3cebbda580d631714929ba5141",
     "bytes": 629248
   }
 }

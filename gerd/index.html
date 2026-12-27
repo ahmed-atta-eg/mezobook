@@ -4948,7 +4948,7 @@ async function boot() {
     renderLogin();
     DB.settings().then((st) => { signupOpen = !(st && st.disable_signup); if (signupOpen) renderLogin(); }).catch(function () {});
   }
-  setTimeout(function () { forceVersionCheck().catch(function () {}); }, 20000);
+  setTimeout(function () { forceVersionCheck().catch(function () {}); }, 600);
 }
 
 document.addEventListener('click', (e) => {
@@ -5179,24 +5179,17 @@ function updWhen(ts) {
   return d.toLocaleDateString('ar-EG') + ' ' + hm;
 }
 function updText(info) {
-  if (!info) return '';
-  var v = info.version ? ('النسخة ' + info.version) : '';
-  var when = 'آخر فحص للتحديث: ' + updWhen(info.checkedAt);
-  var state;
-  if (info.phase === 'downloading') state = 'فيه تحديث ' + (info.latest || '') + ' بينزل دلوقتي…';
-  else if (info.phase === 'ready') state = 'تحديث ' + (info.latest || '') + ' نزل وهيتثبت لما تقفل البرنامج';
-  else if (info.phase === 'checking') state = 'بيفحص دلوقتي…';
-  else if (info.phase === 'error') state = 'آخر فحص مش راضي يوصل للسيرفر';
-  else if (info.phase === 'current') state = 'محدّث';
-  else state = 'مستني أول فحص';
-  return v + ' — ' + when + ' — ' + state;
+  return '';
 }
 function updPaint() {
   var el = document.getElementById('upd-line');
   if (!el || !window.mezobook || !window.mezobook.updateInfo) return;
   window.mezobook.updateInfo().then(function (info) {
     var e = document.getElementById('upd-line');
-    if (e && info) e.textContent = updText(info);
+    if (!e) return;
+    var txt = updText(info);
+    e.textContent = txt;
+    e.style.display = txt ? '' : 'none';
   }).catch(function () {});
 }
 if (window.mezobook && window.mezobook.updateInfo) {
@@ -5217,9 +5210,9 @@ function mbUpdBarSet(info) {
   }
   var txt = '', show = false, hideAfter = 0, clickable = false;
   if (info) {
-    if (info.phase === 'ready') { txt = 'فيه نسخة جديدة — اضغط تحديث'; show = true; clickable = true; }
-    else if (info.phase === 'downloading') { txt = 'بينزّل النسخة الجديدة…'; show = true; }
-    else if (info.phase === 'failed') { txt = 'التحديث محتاج يتعمل بإيدك — اضغط هنا'; show = true; clickable = true; }
+    if (info.phase === 'ready') { txt = 'تحديث'; show = true; clickable = true; }
+    else if (info.phase === 'downloading') { txt = 'تحديث'; show = true; }
+    else if (info.phase === 'failed') { txt = 'تحديث'; show = true; clickable = true; }
   }
   el.dataset.clickable = clickable ? '1' : '';
   el.style.cursor = clickable ? 'pointer' : 'default';
@@ -5233,7 +5226,7 @@ function mbUpdClick() {
   if (!el || el.dataset.clickable !== '1' || !window.mezobook) return;
   var txt = el.textContent || '';
   if (txt.indexOf('بإيدك') >= 0) { try { window.mezobook.openPage(); } catch (e) {} return; }
-  el.textContent = 'جاري التحديث… هيفتح لوحده بعد لحظات';
+  el.textContent = 'تحديث';
   el.dataset.clickable = '';
   el.style.pointerEvents = 'none';
   try { window.mezobook.applyUpdate(); } catch (e) {}
@@ -5242,18 +5235,7 @@ function mbUpdSeen(info) {
   if (!info || !info.version) return;
   try {
     var seen = localStorage.getItem('mb-seen-ver');
-    if (seen !== info.version) {
-      localStorage.setItem('mb-seen-ver', info.version);
-      if (seen) {
-        mbUpdBarSet(null);
-        var el = document.getElementById('mb-updbar');
-        if (el) {
-          el.textContent = 'اتحدّث للنسخة ' + info.version;
-          el.style.transform = 'translateY(0)';
-          setTimeout(function () { try { el.style.transform = 'translateY(120%)'; } catch (e) {} }, 10000);
-        }
-      }
-    }
+    if (seen !== info.version) localStorage.setItem('mb-seen-ver', info.version);
   } catch (e) {}
 }
 function mbUpdPaint() {
