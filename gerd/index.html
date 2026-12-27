@@ -938,15 +938,15 @@ function openTrash() {
       <td class="n">${nf(pcs)}</td>
       <td class="n">${nf(t.cost)}</td>
       <td class="n">${nf(t.sold)}</td>
-      <td><button class="btn btn-sm" data-restore-item="${esc(id)}">استرجاع</button></td>
+      <td style="white-space:nowrap"><span style="display:inline-flex;gap:6px"><button class="btn btn-sm" data-restore-item="${esc(id)}">استرجاع</button><button class="btn btn-sm" data-purge-item="${esc(id)}" style="color:#b42318;border-color:#e7b4ae">مسح نهائي</button></span></td>
     </tr>`;
   }).join('');
-  $('#modal-host').innerHTML = `<div class="modal"><div class="modal-card">
+  $('#modal-host').innerHTML = `<div class="modal"><div class="modal-card" style="max-width:760px">
     <div class="modal-head"><h3>المحذوفين</h3>
       <button class="btn btn-sm" style="margin-inline-start:auto" data-close>✕</button></div>
     <div class="modal-body">
       ${ids.length ? `<table class="ph-table"><thead><tr><th>الصنف</th><th>الماركة</th><th class="n">المتبقي</th><th class="n">سعر الشراء</th><th class="n">المبيع</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="mv-hint">الاسترجاع بيرجّع الصنف بكميته ومبيعاته زي ما كان، وبيظهر تاني في الأصناف والحسابات.</div>`
+      <div class="mv-hint">الاسترجاع بيرجّع الصنف بكميته ومبيعاته زي ما كان، وبيظهر تاني في الأصناف والحسابات. «مسح نهائي» بيشيل الصنف من المحذوفين خالص — الحركات والفواتير القديمة مش بتتأثر، وبياخد نسخة احتياطية قبل المسح.</div>`
       : `<div class="empty">مفيش أصناف محذوفة.</div>`}
     </div>
     <div class="modal-foot"><button class="btn" data-close>قفل</button></div>
@@ -4020,13 +4020,14 @@ function closeModal() { const h = $('#modal-host'); if (h) h.innerHTML = ''; }
    بتسيب الصفحة من غير كيبورد، فالأصناف/الخروج مايقبلوش كتابة بعدها */
 let askYes = null;
 function closeAsk() { askYes = null; closeModal(); }
-function askConfirm(text, onYes) {
+function askConfirm(text, onYes, danger) {
   const host = $('#modal-host');
   if (!host) { if (onYes) onYes(); return; }
   askYes = onYes || null;
+  const yesStyle = danger ? ' style="background:#b42318;border-color:#b42318;color:#fff"' : '';
   host.innerHTML = '<div class="modal"><div class="modal-card ask">' +
     '<div class="modal-body"><div class="ask-text">' + esc(text) + '</div></div>' +
-    '<div class="modal-foot"><button class="btn btn-primary" id="ask-yes">أيوه</button>' +
+    '<div class="modal-foot"><button class="btn btn-primary" id="ask-yes"' + yesStyle + '>أيوه</button>' +
     '<button class="btn" id="ask-no">إلغاء</button></div></div></div>';
   const y = $('#ask-yes'); if (y) y.focus();
 }
@@ -4052,7 +4053,7 @@ function askWipe() {
     '<div class="modal-head"><h3>تأكيد المسح</h3><button class="btn btn-sm" style="margin-inline-start:auto" data-close>✕</button></div>' +
     '<div class="modal-body"><div class="ask-text">ده هيمسح كل الأصناف والحركات من الجهاز. عشان نكمل، اكتب كلمة <b>امسح</b> تحت.</div>' +
     '<input id="wipe-word" type="text" autocomplete="off" style="margin-top:10px;width:100%;padding:10px;border:1px solid #ddd;border-radius:10px"></div>' +
-    '<div class="modal-foot"><button class="btn" data-close>إلغاء</button><button class="btn btn-primary" id="wipe-go">امسح</button></div></div></div>';
+    '<div class="modal-foot"><button class="btn" data-close>إلغاء</button><button class="btn btn-primary" id="wipe-go" style="background:#b42318;border-color:#b42318;color:#fff">امسح</button></div></div></div>';
   const i = $('#wipe-word'); if (i) i.focus();
 }
 function priceRows(it) {
@@ -4703,6 +4704,19 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (t.closest('#set-clear')) { askWipe(); return; }
+  if (t.closest('[data-purge-item]')) {
+    const pid = t.closest('[data-purge-item]').getAttribute('data-purge-item');
+    const pit = (S.trash || {})[pid];
+    if (!pit) { toast('الصنف مش موجود في المحذوفين'); return; }
+    askConfirm('مسح نهائي لـ «' + (pit.name || '') + '»؟ هيتشال من المحذوفين خالص ومش هينفع يترجع. الحركات والفواتير القديمة مش هتتأثر، وبناخد نسخة احتياطية قبل المسح.', () => {
+      backupNow();
+      delete S.trash[pid];
+      try { delete S.pushed.items[pid]; } catch (e) {}
+      save(); openTrash(); render();
+      toast('اتمسح «' + (pit.name || '') + '» نهائيًا — والنسخة الاحتياطية اتنزلت قبل المسح');
+    }, true);
+    return;
+  }
   if (t.closest('#wipe-go')) {
     const w = (($('#wipe-word') || {}).value || '').trim();
     if (w !== 'امسح') { toast('اكتب كلمة «امسح» عشان نكمل'); return; }
@@ -4710,8 +4724,7 @@ document.addEventListener('click', (e) => {
     S.items = []; S.moves = []; S.counted = {};
     save(); closeModal(); render(); toast('اتمسح كله — والنسخة الاحتياطية اتنزلت قبل المسح');
     return;
-  }
-});
+  }});
 
 /* إعادة رسم جسم الشاشة بس. الخانة اللي بتتكتب فيها بتفضل زي ما هي،
    عشان الموبايل مايلغيش الكتابة الجارية (الحرف كان بيتشال لما الرقم يتكتب). */

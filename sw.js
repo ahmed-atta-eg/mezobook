@@ -1,6 +1,6 @@
 /* MezoBook service worker — شبكة أولًا للصفحات والسكربتات، وكاش للأوفلاين بس.
    رقم الكاش بيتغير مع كل نشر عشان أي جهاز يجيب النسخة الجديدة أول ما يفتح. */
-const CACHE = 'mezobook-v2.0.15';
+const CACHE = 'mezobook-v2.0.16';
 const SHELL = ['/mezobook/', '/mezobook/gerd/', '/mezobook/jomla/', '/mezobook/screens/'];
 
 self.addEventListener('install', (e) => {
