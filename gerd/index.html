@@ -5170,32 +5170,35 @@ if (window.mezobook && window.mezobook.updateInfo) {
 
 
 /* ---- شريط التحديث: يدوي بالكامل — مفيش تثبيت من غير ما يدوس ---- */
+/* ---- شريط التحديث: يدوي بالكامل — مفيش تثبيت من غير ما يدوس ----
+   الشكل القديم اللي أحمد عايزه: كلمة «تحديث» صغيرة فوق في النص، تظهر لوحدها
+   لما يبقى فيه تحديث فعلاً، وتختفي خالص لما مفيش (العنصر بيتشال من الصفحة) ---- */
 function mbUpdBarSet(info) {
+  var show = !!(info && (info.phase === 'ready' || info.phase === 'failed'));
   var el = document.getElementById('mb-updbar');
+  if (!show) {
+    if (el && el.parentNode) { try { el.parentNode.removeChild(el); } catch (e) {} }
+    return;
+  }
   if (!el) {
     el = document.createElement('button');
     el.id = 'mb-updbar';
     el.type = 'button';
-    el.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translate(-50%,180%);z-index:2147483000;background:#12211d;color:#fff;font:600 12px/1 system-ui,-apple-system,sans-serif;padding:8px 16px;border:0;border-radius:999px;cursor:pointer;box-shadow:0 3px 12px rgba(15,23,42,.25);transition:transform .22s ease,opacity .25s ease';
+    el.textContent = 'تحديث';
+    el.style.cssText = 'position:fixed;top:10px;left:50%;transform:translate(-50%,-160%);z-index:2147483000;background:#0E6F5C;color:#fff;font:700 12px/1 system-ui,-apple-system,sans-serif;padding:6px 14px;border:0;border-radius:999px;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.18);transition:transform .22s ease';
     el.onclick = function () { mbUpdClick(); };
     document.body.appendChild(el);
+    setTimeout(function () { try { el.style.transform = 'translate(-50%,0)'; } catch (e) {} }, 30);
   }
-  var show = !!(info && (info.phase === 'ready' || info.phase === 'failed'));
-  el.dataset.clickable = show ? '1' : '';
-  el.style.pointerEvents = show ? 'auto' : 'none';
-  if (show) {
-    el.textContent = 'تحديث';
-    el.style.transform = 'translate(-50%,0)';
-  } else {
-    el.style.transform = 'translate(-50%,180%)';
-  }
+  el.dataset.clickable = '1';
+  el.style.pointerEvents = 'auto';
 }
 function mbUpdClick() {
   var el = document.getElementById('mb-updbar');
   if (!el || el.dataset.clickable !== '1' || !window.mezobook) return;
   el.dataset.clickable = '';
   el.style.pointerEvents = 'none';
-  el.style.transform = 'translate(-50%,180%)';
+  el.style.transform = 'translate(-50%,-160%)';
   try { window.mezobook.applyUpdate(); } catch (e) {}
 }
 function mbUpdSeen(info) {

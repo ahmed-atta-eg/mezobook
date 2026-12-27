@@ -5881,7 +5881,8 @@ function mbUpdBarSet(info) {
   el.style.cursor = clickable ? 'pointer' : 'default';
   el.style.pointerEvents = clickable ? 'auto' : 'none';
   if (show) { el.textContent = txt; el.style.transform = 'translateY(0)'; }
-  else { el.style.transform = 'translateY(120%)'; }
+  /* مفيش تحديث = مفيش عنصر خالص (مش مخفي — بيتشال من الصفحة) */
+  else if (el.parentNode) { try { el.parentNode.removeChild(el); } catch (e) {} }
   if (hideAfter) setTimeout(function () { try { el.style.transform = 'translateY(120%)'; } catch (e) {} }, hideAfter);
 }
 function mbUpdClick() {
