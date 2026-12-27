@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F172A">
+<title>MezoBook — جملة والشاشات</title>
+<style>
+@font-face{font-family:'Cairo';src:url('fonts/cairo-arabic.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Cairo';src:url('fonts/cairo-latin.woff2') format('woff2');font-weight:400 800;font-display:swap}
+:root{--ink:#0F172A;--muted:#64748B;--line:#E2E8F0;--green:#0E6F5C;--indigo:#4338CA}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#F8FAFC 0%,#EEF2F7 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px;color:var(--ink)}
+.wrap{width:100%;max-width:760px}
+.brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px}
+.logo{width:46px;height:46px;border-radius:14px;background:#0F172A;color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px;box-shadow:0 10px 24px rgba(15,23,42,.22)}
+h1{font-size:23px;margin:0;letter-spacing:-.3px}
+.sub{text-align:center;color:var(--muted);font-size:13.5px;margin:2px 0 26px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.card{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(15,23,42,.06);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(15,23,42,.12)}
+.ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;margin-bottom:14px}
+.c1 .ico{background:var(--green)}
+.c2 .ico{background:var(--indigo)}
+.card h2{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.go{margin-top:16px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.c1 .go{color:var(--green)}
+.c2 .go{color:var(--indigo)}
+.note{margin-top:22px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.9}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#22C55E;margin-inline-end:6px;vertical-align:middle}
+/* شاشة الدخول */
+.gate{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px 24px 22px;box-shadow:0 18px 50px rgba(15,23,42,.10);max-width:420px;margin:0 auto}
+.gate label{display:block;font-size:12.5px;font-weight:700;color:#334155;margin:0 0 6px}
+.gate input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-family:inherit;font-size:15px;background:#F8FAFC;color:var(--ink)}
+.gate input:focus{outline:none;border-color:#0E6F5C;background:#fff;box-shadow:0 0 0 3px rgba(14,111,92,.12)}
+.gate .row{margin-bottom:14px}
+.gate button{width:100%;height:48px;border:0;border-radius:12px;background:var(--green);color:#fff;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;margin-top:6px}
+.gate button:disabled{opacity:.7;cursor:default}
+.gate .err{color:#B91C1C;font-size:12.5px;margin:10px 0 0;min-height:18px;text-align:center}
+.gate .foot{color:var(--muted);font-size:11.5px;text-align:center;margin:14px 0 0;line-height:1.8}
+.lock{display:block;text-align:center;margin-top:18px;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="logo">M</div><h1>MezoBook</h1></div>
+
+  <div id="gate">
+    <p class="sub">دخول لحسابك — نفس البيانات على اللابتوب والموبايل</p>
+    <form class="gate" id="gateForm" autocomplete="off">
+      <div class="row">
+        <label for="un">اسم المستخدم</label>
+        <input id="un" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="اسم المستخدم">
+      </div>
+      <div class="row">
+        <label for="pw">كلمة السر</label>
+        <input id="pw" type="password" placeholder="••••••••">
+      </div>
+      <button type="submit" id="go">فتح الحساب</button>
+      <p class="err" id="err"></p>
+      <p class="foot">لو النت قطع، اللي اتسجل على الجهاز بيفضل زي ما هو وأول ما يرجع يزامن لوحده.</p>
+    </form>
+  </div>
+
+  <div id="home" hidden>
+    <p class="sub">حساب واحد للاتنين — اختار اللي عايز تفتحه</p>
+    <div class="grid">
+      <a class="card c1" href="jomla/">
+        <div class="ico">ج</div>
+        <h2>جملة</h2>
+        <p>المستوردين والمبيعات والمرتجعات والأصناف وكشف الحساب سطر بسطر.</p>
+        <span class="go">افتح جملة ←</span>
+      </a>
+      <a class="card c2" href="screens/">
+        <div class="ico">ش</div>
+        <h2>الشاشات</h2>
+        <p>السجل اليومي والأصناف والحساب، وكل حركة متسجلة باسم صاحبها.</p>
+        <span class="go">افتح الشاشات ←</span>
+      </a>
+    </div>
+    <p class="note"><span class="dot"></span>دخول واحد للحسابين · البيانات محفوظة على الجهاز ومتزامنة مع السيرفر</p>
+    <span class="lock" id="lock">قفل الجهاز</span>
+  </div>
+</div>
+<script>
+(function () {
+  var SB = 'https://tezcijydrfleyyohlbxr.supabase.co';
+  var ANON = 'sb_publishable_TxV_6lxzwpwQtI99WR5kOQ_J85JaKIC';
+  var J = 'jomla-session-v2', S = 'mezobook-session-v1';
+  function rd(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function hasSession() { var j = rd(J), s = rd(S); return !!((j && j.access_token) || (s && s.token)); }
+  var gate = document.getElementById('gate'), home = document.getElementById('home');
+  var form = document.getElementById('gateForm'), err = document.getElementById('err');
+  var btn = document.getElementById('go');
+  function showHome() { gate.hidden = true; home.hidden = false; }
+  function showGate() { gate.hidden = false; home.hidden = true; try { document.getElementById('un').focus(); } catch (e) {} }
+  if (hasSession()) showHome(); else showGate();
+  form.addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    err.textContent = '';
+    var u = String(document.getElementById('un').value || '').trim().toLowerCase();
+    var p = document.getElementById('pw').value;
+    if (!u) { err.textContent = 'اكتب اسم المستخدم'; return; }
+    if (!p) { err.textContent = 'اكتب كلمة السر'; return; }
+    btn.disabled = true; btn.textContent = 'بفتح…';
+    try {
+      var r = await fetch(SB + '/auth/v1/token?grant_type=password', {
+        method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: u + '@mezobook.app', password: p })
+      });
+      if (!r.ok) throw new Error(r.status === 400 || r.status === 401 ? 'bad' : 'err');
+      var t = await r.json();
+      wr(J, { access_token: t.access_token, refresh_token: t.refresh_token, expires_at: Date.now() + ((t.expires_in || 3600) * 1000), actor: u });
+      wr(S, { token: t.access_token, refresh: t.refresh_token, email: u + '@mezobook.app', name: u, at: Date.now() });
+      document.getElementById('pw').value = '';
+      showHome();
+    } catch (ex) {
+      err.textContent = (ex && ex.message === 'bad') ? 'اسم المستخدم أو كلمة السر غلط' : 'مش عارف أدخل دلوقتي — اتأكد من النت وجرب تاني';
+    }
+    btn.disabled = false; btn.textContent = 'فتح الحساب';
+  });
+  document.getElementById('lock').addEventListener('click', function () {
+    try { localStorage.removeItem(J); localStorage.removeItem(S); } catch (e) {}
+    showGate();
+  });
+})();
+</script>
+<script src="switcher.js"></script>
+</body>
+</html>

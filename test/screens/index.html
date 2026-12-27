@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4338ca">
+<title>حساب الشاشات</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234338ca'/%3E%3Crect x='18' y='12' width='28' height='40' rx='5' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ===== gate ===== -->
+<div id="gate" class="gate">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <div class="mark big">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 19.2h3"/>
+      </svg>
+    </div>
+    <h1>حساب الشاشات</h1>
+    <p class="muted">دخول لحسابك — نفس البيانات على اللابتوب والموبايل.</p>
+    <label class="field">
+      <span class="field-lbl">اسم المستخدم</span>
+      <input id="user" type="text" dir="ltr" aria-label="اسم المستخدم" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+    </label>
+    <label class="field">
+      <span class="field-lbl">كلمة السر</span>
+      <input id="pw" type="password" dir="ltr" aria-label="كلمة السر" placeholder="••••••••" autocomplete="current-password" autocapitalize="none" spellcheck="false">
+      <button type="button" id="eye" class="eye" aria-label="إظهار">👁</button>
+    </label>
+    <button class="btn primary wide" id="openBtn" type="submit">فتح الحساب</button>
+    <div id="gateMsg" class="gate-msg" role="status"></div>
+    <div class="gate-pills">
+      <span class="pill ok">محفوظ على الجهاز</span>
+      <span class="pill">مزامنة مع السيرفر</span>
+    </div>
+  </form>
+  <p class="gate-foot muted">لو النت قطع تكمل شغل عادي على الجهاز، وأول ما يرجع النت بيتزامن لوحده.</p>
+</div>
+
+<!-- ===== app ===== -->
+<div id="app" class="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <span class="mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 19.2h3"/></svg></span>
+      <div class="brand-txt"><b>حساب الشاشات</b><small>بيني وبين أخويا</small></div>
+    </div>
+    <span class="sync-chip" id="syncChip">…</span>
+    <button class="ghost" id="lockBtn" title="قفل">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+      <span>قفل</span>
+    </button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="add">إضافة</button>
+    <button class="tab" data-tab="home">نظرة عامة</button>
+    <button class="tab" data-tab="log">السجل اليومي</button>
+    <button class="tab" data-tab="models">الأصناف</button>
+    <button class="tab" data-tab="account">الحساب</button>
+    <button class="tab" data-tab="events">الحوادث</button>
+  </nav>
+
+  <main>
+    <!-- ====== quick entry ====== -->
+    <section class="pane" id="pane-add">
+      <div class="qstrip" id="qStrip">
+        <div><span>إجمالي</span><b id="qTotal">—</b></div>
+        <div><span>مدفوع</span><b id="qPaid" class="ok">—</b></div>
+        <div><span>باقي</span><b id="qRem" class="pend">—</b></div>
+      </div>
+
+      <form id="quickForm" class="quick" autocomplete="off">
+        <label class="qf">
+          <span>الصنف</span>
+          <input id="qItem" type="text" dir="auto" placeholder="مثال: c53" enterkeyhint="done" autocapitalize="none" autocorrect="off" spellcheck="false">
+        </label>
+        <div class="qrow">
+          <label class="qf">
+            <span>العدد</span>
+            <input id="qQty" type="number" inputmode="numeric" min="1" step="1" value="1">
+          </label>
+          <label class="qf">
+            <span>التاريخ</span>
+            <input id="qDate" type="date">
+          </label>
+        </div>
+        <button class="btn primary xl" type="submit" id="qAdd">إضافة</button>
+      </form>
+
+      <div class="qrecent">
+        <div class="card-h"><h2>آخر اللي ضفته</h2><span class="muted small" id="qCount"></span></div>
+        <ul id="qRecent" class="qlist"></ul>
+      </div>
+    </section>
+
+    <!-- ====== overview ====== -->
+    <section class="pane" id="pane-home" hidden>
+      <div class="preview-note preview-note-ok">
+        <b>متزامن مع السيرفر</b>
+        <span>أي تعديل بتعمله هنا بيتحفظ على السيرفر وعلى كل الأجهزة اللي بتفتح منها.</span>
+      </div>
+
+      <div class="toolbar" style="margin:0 0 12px">
+        <span class="muted small">ملخص الشاشات والحساب</span>
+        <button class="btn" id="printHome" type="button" style="margin-inline-start:auto">طباعة / PDF</button>
+      </div>
+
+      <div class="stats" id="statCards"></div>
+
+      <div class="two">
+        <div class="card ring-card">
+          <div class="card-h"><h2>المدفوع من الإجمالي</h2><span class="chip ok" id="ringChip"></span></div>
+          <div class="ring-wrap">
+            <div class="ring" id="ring"><div class="ring-in"><b id="ringPct">0%</b><span>اتحسب</span></div></div>
+            <ul class="legend">
+              <li><i class="dot ok"></i> مدفوع <b id="lgPaid"></b></li>
+              <li><i class="dot pend"></i> باقي <b id="lgRem"></b></li>
+              <li><i class="dot none"></i> الإجمالي <b id="lgTotal"></b></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>الشاشات يوم بيوم</h2><span class="muted small" id="chartRange"></span></div>
+          <div class="chart" id="chart"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>أكتر الأصناف</h2><span class="muted small">أول 8</span></div>
+        <ul class="barlist" id="topModels"></ul>
+      </div>
+    </section>
+
+    <!-- ====== daily log ====== -->
+    <section class="pane" id="pane-log" hidden>
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="logSearch" type="search" dir="auto" placeholder="دوّر على صنف…" autocomplete="off">
+        </div>
+        <button class="btn" id="printLog" type="button">طباعة / PDF</button>
+        <button class="btn" id="xlsLog" type="button">Excel</button>
+        <button class="btn primary" id="addEntryBtn" type="button">+ صنف جديد</button>
+      </div>
+      <p class="muted small" id="logCount"></p>
+      <div id="logList" class="daylist"></div>
+    </section>
+
+    <!-- ====== models ====== -->
+    <section class="pane" id="pane-models" hidden>
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="mSearch" type="search" dir="auto" placeholder="دوّر على صنف…" autocomplete="off">
+        </div>
+        <span class="muted small" id="mCount"></span>
+        <button class="btn" id="printModels" type="button">طباعة / PDF</button>
+        <button class="btn" id="xlsModels" type="button">Excel</button>
+      </div>
+      <div class="card nopad">
+        <table class="tbl" id="mTable">
+          <thead><tr><th>الصنف</th><th class="num">عدد الشاشات</th><th class="num">آخر تاريخ</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="muted small foot-note">اضغط على أي سطر في السجل اليومي تعدّله، أو زوّد صنف جديد من فوق.</p>
+    </section>
+
+    <!-- ====== account ====== -->
+    <section class="pane" id="pane-account" hidden>
+      <div class="stats three" id="accCards"></div>
+
+      <div class="card">
+        <div class="card-h"><h2>كشف الحساب</h2><span class="muted small">المدفوعات</span><button class="btn" id="printAccount" type="button" style="margin-inline-start:auto">طباعة / PDF</button>
+          <button class="btn" id="xlsAccount" type="button">Excel</button></div>
+        <table class="tbl" id="ledger">
+          <thead><tr><th>التاريخ</th><th>البيان</th><th class="num">شاشات</th><th class="num">طباعة</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="acc-actions"><button class="btn primary" id="addPayBtn" type="button">سجّل دفعة</button></div>
+        <p class="muted small">كل دفعة بتتسجل بعدد الشاشات اللي اتحسبت، والباقي بيقل لوحده لحد ما الحساب يوصل صفر.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>تصفير البيانات</h2></div>
+        <p class="muted small">لو عايز ترجع من الأول وتصفّر كل حاجة.</p>
+        <div class="acc-actions"><button class="btn ghost" id="resetBtn" type="button">صفّر كل حاجة</button></div>
+      </div>
+    </section>
+
+    <!-- ====== events ====== -->
+    <section class="pane" id="pane-events" hidden>
+      <p class="muted small" style="margin-bottom:10px">كل حركة اتعملت على الحساب: إيه، إمتى، ومن أنهي جهاز.</p>
+      <div id="evList" class="evlist"></div>
+    </section>
+  </main>
+
+  <footer class="foot muted small">
+    كل اللي بتضيفه بيتحفظ على الجهاز اللي بتفتح منه.
+  </footer>
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- ====== sheet ====== -->
+  <div id="sheet" class="sheet-wrap" hidden>
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-h">
+        <b id="sheetTitle">صنف</b>
+        <button class="x" id="sheetClose" type="button" aria-label="قفل">✕</button>
+      </div>
+      <form id="sheetForm" autocomplete="off">
+        <div id="fieldsEntry">
+          <label class="fl">الصنف
+            <input id="fItem" type="text" dir="auto" placeholder="مثال: c53" required>
+          </label>
+          <div class="frow">
+            <label class="fl">العدد
+              <input id="fQty" type="number" min="1" step="1" value="1" inputmode="numeric" required>
+            </label>
+            <label class="fl">التاريخ
+              <input id="fDate" type="date">
+            </label>
+          </div>
+          <p class="muted small" id="fHint" hidden style="margin-top:8px"></p>
+        </div>
+        <div id="fieldsPay" hidden>
+          <label class="fl">عدد الشاشات اللي اتحسبت
+            <input id="pQty" type="number" min="1" step="1" value="1" inputmode="numeric" required>
+          </label>
+          <label class="fl">التاريخ
+            <input id="pDate" type="date">
+          </label>
+          <label class="fl">ملاحظة (اختياري)
+            <input id="pNote" type="text" placeholder="مثال: دفعة أول الشهر">
+          </label>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn primary" type="submit" id="saveBtn">حفظ</button>
+          <button class="btn danger" type="button" id="delBtn" hidden>مسح</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="bridge.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script src="app.js"></script>
+<script src="../switcher.js"></script>
+<script>
+/* ---- تسجيل الـservice worker (على الويب بس — مش جوه برنامج اللاب) ---- */
+(function () {
+  try {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:') return;
+    if (location.hostname.indexOf('github.io') < 0) return;
+    navigator.serviceWorker.register('/mezobook/sw.js', { scope: '/mezobook/', updateViaCache: 'none' })
+      .then(function (r) { try { r.update(); } catch (e) {} })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
+<script>
+/* ---- كشف النسخة القديمة: لو اللي على السيرفر أحدث، نمسح الكاش ونعمل reload مرة واحدة ---- */
+(function () {
+  var MY = '2.0.10';
+  function once(key) {
+    try { if (sessionStorage.getItem(key)) return false; sessionStorage.setItem(key, '1'); return true; } catch (e) { return true; }
+  }
+  function hardReload() {
+    var go = function () { try { location.replace(location.pathname + '?v=' + Date.now()); } catch (e) {} };
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations()
+          .then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister().catch(function () {}); })); })
+          .then(function () {
+            if (window.caches && caches.keys) {
+              caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).then(go).catch(go);
+            } else go();
+          }).catch(go);
+        return;
+      }
+    } catch (e) {}
+    go();
+  }
+  try {
+    fetch('/mezobook/build.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (j && j.v && j.v !== MY && once('mb-stale-' + j.v)) hardReload();
+      })
+      .catch(function () {});
+  } catch (e) {}
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (once('mb-sw-reload')) { try { location.reload(); } catch (e) {} }
+      });
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

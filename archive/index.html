@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E6F5C">
+<title>جملة — أرشيف (قراءة وطباعة)</title>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E6F5C'/%3E%3Ctext x='32' y='45' font-size='36' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3E%D8%AC%3C/text%3E%3C/svg%3E">
+<style id="archive-style">
+  /* نسخة أرشيف: قراءة وطباعة بس */
+  [data-new-invoice],[data-pay],[data-new-return],[data-add-invoice],[data-sale-invoice],[data-new-item],[data-edit-item],[data-del-return],[data-copy-inv],#add-line,#save-inv,#save-pay,#resetBtn{display:none !important}
+  .arch-bar{position:sticky;top:0;z-index:60;background:#8A5A00;color:#fff;font:700 13px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;padding:8px 14px;text-align:center}
+  .arch-bar b{font-weight:900}
+</style>
+<div class="arch-bar"><b>أنت في الأرشيف</b> — أرقام قديمة (قبل 9 ديسمبر 2026)، مش أرقام الدفتر الحالي. قراءة وطباعة بس، والكتابة مقفولة في الكود. الدفتر الحالي على mezobook</div>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="mark">ج</div>
+    <h1>جملة</h1>
+    <p class="gate-sub">دخول لحسابك — نفس البيانات على اللابتوب والموبايل</p>
+    <form id="gate-form" autocomplete="off">
+      <label for="un">اسم المستخدم</label>
+      <input id="un" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="اسم المستخدم" value="ahmedatta">
+      <label for="pw" style="margin-top:14px">كلمة السر</label>
+      <input id="pw" type="password" placeholder="••••••••">
+      <button class="btn btn-primary" type="submit">فتح الحساب</button>
+      <p class="gate-error" id="gate-error" hidden></p>
+    </form>
+    <p class="gate-foot" id="gate-status">لو النت قطع تشتغل عادي وأول ما يرجع يزامن لوحده</p>
+  </div>
+</div>
+
+<div class="app" id="app" hidden></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/sync.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
