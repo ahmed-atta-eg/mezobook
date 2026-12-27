@@ -1,9 +1,9 @@
 {
   "build": "sync-1-1798394000",
-  "win": "2.0.18",
-  "android": 8,
+  "win": "2.0.19",
+  "android": 9,
   "note": "",
-  "apk": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.7.apk",
-  "winSetup": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-Setup-2.0.18.exe",
+  "apk": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.8.apk",
+  "winSetup": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-Setup-2.0.19.exe",
   "winZip": ""
 }
