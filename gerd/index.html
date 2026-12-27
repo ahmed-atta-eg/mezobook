@@ -5203,32 +5203,29 @@ if (window.mezobook && window.mezobook.updateInfo) {
 function mbUpdBarSet(info) {
   var el = document.getElementById('mb-updbar');
   if (!el) {
-    el = document.createElement('div');
+    el = document.createElement('button');
     el.id = 'mb-updbar';
-    el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#0E6F5C;color:#fff;font:600 12.5px/1.5 system-ui,-apple-system,sans-serif;padding:7px 12px;text-align:center;transform:translateY(120%);transition:transform .25s ease;box-shadow:0 -1px 6px rgba(15,23,42,.12)';
+    el.type = 'button';
+    el.style.cssText = 'position:fixed;top:10px;left:50%;transform:translate(-50%,-160%);z-index:2147483000;background:#0E6F5C;color:#fff;font:700 12px/1 system-ui,-apple-system,sans-serif;padding:6px 14px;border:0;border-radius:999px;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.18);transition:transform .22s ease';
+    el.onclick = function () { mbUpdClick(); };
     document.body.appendChild(el);
   }
-  var txt = '', show = false, hideAfter = 0, clickable = false;
-  if (info) {
-    if (info.phase === 'ready') { txt = 'تحديث'; show = true; clickable = true; }
-    else if (info.phase === 'downloading') { txt = 'تحديث'; show = true; }
-    else if (info.phase === 'failed') { txt = 'تحديث'; show = true; clickable = true; }
+  var show = !!(info && (info.phase === 'ready' || info.phase === 'failed'));
+  el.dataset.clickable = show ? '1' : '';
+  el.style.pointerEvents = show ? 'auto' : 'none';
+  if (show) {
+    el.textContent = 'تحديث';
+    el.style.transform = 'translate(-50%,0)';
+  } else {
+    el.style.transform = 'translate(-50%,-160%)';
   }
-  el.dataset.clickable = clickable ? '1' : '';
-  el.style.cursor = clickable ? 'pointer' : 'default';
-  el.style.pointerEvents = clickable ? 'auto' : 'none';
-  if (show) { el.textContent = txt; el.style.transform = 'translateY(0)'; }
-  else { el.style.transform = 'translateY(120%)'; }
-  if (hideAfter) setTimeout(function () { try { el.style.transform = 'translateY(120%)'; } catch (e) {} }, hideAfter);
 }
 function mbUpdClick() {
   var el = document.getElementById('mb-updbar');
   if (!el || el.dataset.clickable !== '1' || !window.mezobook) return;
-  var txt = el.textContent || '';
-  if (txt.indexOf('بإيدك') >= 0) { try { window.mezobook.openPage(); } catch (e) {} return; }
-  el.textContent = 'تحديث';
   el.dataset.clickable = '';
   el.style.pointerEvents = 'none';
+  el.style.transform = 'translate(-50%,-160%)';
   try { window.mezobook.applyUpdate(); } catch (e) {}
 }
 function mbUpdSeen(info) {
