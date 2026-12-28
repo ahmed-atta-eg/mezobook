@@ -1,10 +1,10 @@
 {
   "windows": {
     "MezoGerd": {
-      "version": "2.0.24",
-      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-Setup-2.0.24.exe",
-      "sha256": "c06dcb413fb91fe2938b7818e8b29834587b192d5d3a567a05f56aaacc17ca81",
-      "bytes": 97141822
+      "version": "2.0.25",
+      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-Setup-2.0.25.exe",
+      "sha256": "f17862b1d64978b854df4c17bd3b1d5eae73edd8d2869af214eea27e525d5f18",
+      "bytes": 97162791
     },
     "MezoBook": {
       "version": "2.0.24",
