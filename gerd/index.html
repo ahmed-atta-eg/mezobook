@@ -122,13 +122,28 @@ td.n,th.n{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
   .wrap,.modal,.toast,.foot{display:none !important}
   #print-host{display:block !important;padding:0}
   #print-host h1{font-size:20px;margin:0 0 4px}
-  #print-host .p-sub{color:#555;font-size:12px;margin-bottom:14px}
+  #print-host .p-sub{color:#555;font-size:11px;margin-bottom:7px}
   #print-host table{width:100%;border-collapse:collapse;font-size:12px}
-  #print-host th,#print-host td{border:1px solid #ddd;padding:7px 8px;text-align:right}
+  #print-host th,#print-host td{border:1px solid #ddd;padding:5px 7px;text-align:right}
   #print-host th{background:#f2f5f8}
   #print-host .p-tot{margin-top:14px;font-size:13px;font-weight:700}
   #print-host .p-note{margin-top:10px;font-size:11px;color:#666}
-  @page{size:A4;margin:14mm}
+  #print-host h2{font-size:13.5px;margin:10px 0 5px;padding-bottom:5px;border-bottom:1.5px solid #0E6F5C;color:#0b3b31;
+    break-after:avoid;page-break-after:avoid}
+  #print-host .p-hint{font-weight:400;font-size:11px;color:#777}
+  #print-host tr,#print-host .p-cols span{break-inside:avoid;page-break-inside:avoid}
+  #print-host thead{display:table-header-group}
+  #print-host th,#print-host td{overflow-wrap:normal;word-break:normal;hyphens:none}
+  #print-host table{margin-bottom:4px;table-layout:auto}
+  #print-host .p-kpi th{width:26%}
+  #print-host .p-sum th{background:#eef4f2}
+  #print-host .p-qty{font-weight:800;text-align:center;width:24px}
+  #print-host .p-two{font-size:10.5px}
+  #print-host .p-two th,#print-host .p-two td{padding:2px 6px;line-height:1.4}
+  #print-host .p-cols{column-count:4;column-gap:12px;font-size:9.8px;line-height:1.55}
+  #print-host .p-cols span{display:block;padding:0}
+  #print-host .p-cols em{color:#777;font-style:normal}
+  @page{size:A4;margin:10mm}
 }
 
 /* شرائح الأقسام */
@@ -4266,7 +4281,6 @@ function printCurrent() {
         <td>${m.type === 'count' ? 'جرد' : (m.type === 'in' ? 'شراء' : 'بيع')}</td><td>${moveQtyText(m)}</td><td>${m.price == null ? '—' : nf(m.price)}</td><td>${m.price == null ? '—' : nf((+m.qty || 0) * (+m.price || 0))}</td><td>${esc(m.note || '—')}</td></tr>`; }).join('')}</tbody></table>`);
     return;
   }
-  const low = S.items.filter((i) => (+i.qty || 0) <= 3);
   if (S.tab === 'acc') {
     const [from, to, label] = accPeriod();
     const list = salesIn(from, to);
@@ -4292,15 +4306,37 @@ function printCurrent() {
       <div class="p-note">محسوبة من الحركات اللي فيها سعر.</div>`);
     return;
   }
+  /* ملخص المخزون: جدول ماركات + «قربت تخلص» (١–٣) + «خلصت» (صفر) كل واحدة لوحدها */
+  const lowList = S.items
+    .filter((i) => { const q = +i.qty || 0; return q >= 1 && q <= 3; })
+    .sort((a, b) => ((+a.qty || 0) - (+b.qty || 0)) || String(a.name).localeCompare(String(b.name), 'ar'));
+  const doneItems = doneList(S.items).slice()
+    .sort((a, b) => (brandOf(a) + ' ' + a.name).localeCompare(brandOf(b) + ' ' + b.name, 'ar'));
+  const brandRows = brands().map((b) => {
+    const l = S.items.filter((i) => brandOf(i) === b);
+    return { b: b, n: l.length, pcs: l.reduce((a, i) => a + (+i.qty || 0), 0), val: valCost(l) };
+  }).sort((x, y) => y.val - x.val);
   printHost(`<h1>${shop} — ملخص المخزون</h1><div class="p-sub">${day}</div>
-    <table><tbody>
-      <tr><th>عدد الأصناف</th><td>${nf(S.items.length)}</td></tr>
-      <tr><th>إجمالي القطع المتبقية</th><td>${nf(pieces())}</td></tr>
-      <tr><th>قيمة المخزون بالتكلفة</th><td>${nf(costValue())} ج.م</td></tr>
-      <tr><th>أصناف خلصت</th><td>${nf(doneList(S.items).length)}</td></tr>
+    <table class="p-kpi"><tbody>
+      <tr><th>عدد الأصناف</th><td>${nf(S.items.length)}</td><th>إجمالي القطع المتبقية</th><td>${nf(pieces())}</td></tr>
+      <tr><th>قيمة المخزون بالتكلفة</th><td>${nf(costValue())} ج.م</td><th>أصناف خلصت</th><td>${nf(doneItems.length)}</td></tr>
     </tbody></table>
-    ${brands().length ? `<div class="p-tot">الماركات: ${brands().map((b) => { const l = S.items.filter((i) => brandOf(i) === b); return esc(b) + ' ' + nf(l.length) + ' صنف · ' + nf(valCost(l)) + ' ج.م'; }).join(' · ')}</div>` : ''}
-    ${low.length ? `<div class="p-tot">أصناف قربت تخلص: ${low.map((i) => esc(i.name) + ' (' + nf(i.qty) + ')').join(' · ')}</div>` : ''}
+    ${brandRows.length ? `<h2>الماركات</h2>
+    <table><thead><tr><th>الماركة</th><th>عدد الأصناف</th><th>القطع</th><th>القيمة (ج.م)</th></tr></thead>
+      <tbody>${brandRows.map((r) => `<tr><td>${esc(r.b)}</td><td>${nf(r.n)}</td><td>${nf(r.pcs)}</td><td>${nf(r.val)}</td></tr>`).join('')}
+      <tr class="p-sum"><th>الإجمالي</th><th>${nf(S.items.length)}</th><th>${nf(pieces())}</th><th>${nf(costValue())}</th></tr></tbody></table>` : ''}
+    ${lowList.length ? `<h2>أصناف قربت تخلص <span class="p-hint">— الكمية من ١ لـ٣ (${nf(lowList.length)} صنف)</span></h2>
+    <table class="p-two"><thead><tr><th>الصنف</th><th>الكمية</th><th>الصنف</th><th>الكمية</th><th>الصنف</th><th>الكمية</th><th>الصنف</th><th>الكمية</th></tr></thead>
+      <tbody>${(() => {
+        const rows = [];
+        const cell = (i) => i ? `<td>${esc(i.name)}${i.code ? ' · ' + esc(i.code) : ''}</td><td class="p-qty">${nf(i.qty)}</td>` : '<td></td><td></td>';
+        for (let k = 0; k < lowList.length; k += 4) {
+          rows.push(`<tr>${cell(lowList[k])}${cell(lowList[k + 1])}${cell(lowList[k + 2])}${cell(lowList[k + 3])}</tr>`);
+        }
+        return rows.join('');
+      })()}</tbody></table>` : ''}
+    ${doneItems.length ? `<h2>أصناف خلصت <span class="p-hint">— الكمية صفر (${nf(doneItems.length)} صنف)</span></h2>
+    <div class="p-cols">${doneItems.map((i) => `<span>${esc(i.name)}${i.code ? ' · ' + esc(i.code) : ''} <em>· ${esc(brandOf(i))}</em></span>`).join('')}</div>` : ''}
     <div class="p-note">الأرقام محسوبة من الكميات والأسعار المسجلة على الجهاز.</div>`);
 }
 
