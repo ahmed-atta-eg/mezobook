@@ -2767,6 +2767,18 @@ function cMatch(models, q) {
     else if (toks[toks.length - 1] === joined) r = 1;
     if (best < 0 || r < best) { best = r; name = m; }
   });
+  /* خطة تانية: مطابقة بالكود لو الاسم مش مطابق حرفيًا
+     (مثال: «Y8 Pro» بكلمة زيادة بتقابل موديل «Y8P» بنفس الكود y8) */
+  if (best < 0) {
+    const qc = cCodesOf(q);
+    if (qc.length) {
+      (models || []).forEach((m) => {
+        const mc = cCodesOf(m);
+        if (!mc.some((c) => qc.indexOf(c) >= 0)) return;
+        if (best < 0) { best = 1; name = m; }
+      });
+    }
+  }
   return best < 0 ? null : { rank: best, name: name };
 }
 const cHitHead = (head, q) => {
@@ -2800,10 +2812,22 @@ function cCodesOf(name) {
     const m = t.match(C_CODE_RE);
     if (!m) return;
     const code = m[1];
-    if (code.length < 3) return;
+    if (code.length < 2) return;
     if (out.indexOf(code) < 0) out.push(code);
   });
   return out;
+}
+const C_BAR = { 'سامسنج': 'samsung', 'سامسونج': 'samsung', 'اوبو': 'oppo', 'هواي': 'huawei', 'هواوى': 'huawei',
+  'هواوي': 'huawei', 'شاومي': 'xiaomi', 'انفكس': 'infinix/tecno/itel', 'انفينكس': 'infinix/tecno/itel',
+  'itel': 'infinix/tecno/itel', 'vivo': 'vivo', 'ايفون': 'apple', 'ابل': 'apple' };
+/* ماركة الصنف: من نص الاسم، ولو مفيش من حقل brand (بالعربي أو الإنجليزي) */
+function cItemBrand(it) {
+  const fromName = cBrandOfItem(it && it.name);
+  if (fromName) return fromName;
+  const b = norm(it && it.brand);
+  if (!b) return '';
+  if (C_BAR[b]) return C_BAR[b];
+  return C_BYLOW[b] || '';
 }
 function cBrandOfItem(name) {
   const toks = String(name == null ? '' : name).toLowerCase().split(/[\s\/\-,()+]+/).map(norm);
@@ -2836,20 +2860,26 @@ const C_AMB_SP = cAmb(C_SPLIST.map((e) => ({ codes: cCodesOf(e.head).concat(e.mo
    maybe = الكود متطابق بس الصنف مش مكتوب فيه ماركة والكود موجود عند أكتر من ماركة. */
 function cStock(models, brands, sec, amb) {
   const bset = (brands || []).map(cFam);
-  const mcodes = {};
-  (models || []).forEach((m) => cCodesOf(m).forEach((c) => { mcodes[c] = 1; }));
+  const mcodes = {}, mnames = {};
+  (models || []).forEach((m) => {
+    cCodesOf(m).forEach((c) => { mcodes[c] = 1; });
+    const nm = norm(m);
+    if (nm) mnames[nm] = 1;
+  });
   const yes = [], maybe = [];
   S.items.forEach((it) => {
     if (sec && String(it.section || '') !== sec) return;
     const low = String(it.name || '').toLowerCase();
     if (low.indexOf('iphone') >= 0 || low.indexOf('apple') >= 0) return;
+    const nm = norm(it.name);
+    const nameHit = !!(nm && mnames[nm]);
     const codes = cCodesOf(it.name);
-    if (!codes.length) return;
     const hit = codes.filter((c) => mcodes[c]);
-    if (!hit.length) return;
-    const ib = cBrandOfItem(it.name);
-    const code = hit[0];
-    const owners = (amb || {})[code] || [];
+    if (!hit.length && !nameHit) return;
+    const ib = cItemBrand(it);
+    const code = hit[0] || '';
+    if (nameHit && !hit.length) { yes.push({ it: it, code: '' }); return; }
+    const owners = code ? ((amb || {})[code] || []) : [];
     if (owners.length <= 1) { yes.push({ it: it, code: code }); return; }
     if (!ib) { maybe.push({ it: it, code: code }); return; }
     if (bset.indexOf(cFam(ib)) >= 0) yes.push({ it: it, code: code });
@@ -2858,8 +2888,12 @@ function cStock(models, brands, sec, amb) {
 }
 function cStockHtml(res) {
   let out = '';
-  if (res.yes.length) out += '<div class="t-sub" style="margin-top:6px">في المخزن (مؤكد): ' + res.yes.map((r) => esc(r.it.name) + ' (كود ' + esc(r.code) + ' · ' + nf(r.it.qty) + ')').join(' · ') + '</div>';
-  if (res.maybe.length) out += '<div class="t-sub" style="margin-top:2px;color:#94a0b4">ممكن يكون في المخزن (الكود متطابق بس الماركة مش مكتوبة): ' + res.maybe.map((r) => esc(r.it.name) + ' (كود ' + esc(r.code) + ' · ' + nf(r.it.qty) + ')').join(' · ') + '</div>';
+  const one = (r) => esc(r.it.name) + (r.code ? ' (كود ' + esc(r.code) + ' · ' + nf(r.it.qty) + ')' : ' (الكمية ' + nf(r.it.qty) + ')');
+  const hasQty = (r) => (+r.it.qty || 0) > 0;
+  const inStock = (res.yes || []).filter(hasQty), zeroStock = (res.yes || []).filter((r) => !hasQty(r));
+  if (inStock.length) out += '<div class="t-sub" style="margin-top:6px"><b style="color:#0E6F5C">في المخزن (مؤكد):</b> ' + inStock.map(one).join(' · ') + '</div>';
+  if (zeroStock.length) out += '<div class="t-sub" style="margin-top:2px;color:#94a0b4">الصنف موجود عندك بس الكمية صفر: ' + zeroStock.map(one).join(' · ') + '</div>';
+  if (res.maybe.length) out += '<div class="t-sub" style="margin-top:2px;color:#94a0b4">ممكن يكون في المخزن (الكود متطابق بس الماركة مش معروفة): ' + res.maybe.map((r) => esc(r.it.name) + ' (كود ' + esc(r.code) + ' · ' + nf(r.it.qty) + ')').join(' · ') + '</div>';
   return out;
 }
 function cStockLine(models, brands, sec, amb) {
