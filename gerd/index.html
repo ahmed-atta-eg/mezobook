@@ -2692,7 +2692,7 @@ const COMPAT = (function () {
   return COMPAT_EMBEDDED;
 })();
 
-const CP = { type: 'scr', q: '', brand: '' };
+const CP = { type: 'scr', q: '', brand: '', more: false };
 const C_SC = COMPAT.sc, C_BT = COMPAT.bt, C_CN = COMPAT.cn, C_IC = COMPAT.ic;
 const C_BRANDS = Object.keys(C_SC);
 const C_TYPES = [
@@ -2767,7 +2767,25 @@ function cMatch(models, q) {
     else if (toks[toks.length - 1] === joined) r = 1;
     if (best < 0 || r < best) { best = r; name = m; }
   });
-  /* خطة تانية: مطابقة بالكود لو الاسم مش مطابق حرفيًا
+  /* خطة تانية: تطبيع الحروف المتلخبطة — i و l بيتقروا 1
+     (أحمد بيكتب A5I وهو يقصد A51). بندوّر حرفي الأول، والفولد بيحصل بس لو مفيش نتيجة. */
+  if (best < 0) {
+    const alt = req.map((x) => (/[0-9]/.test(x) ? x.replace(/[il]/g, '1') : x));
+    const altJoin = alt.join('');
+    if (altJoin !== joined) {
+      (models || []).forEach((m) => {
+        const toks = cMToks(m);
+        if (!toks.length) return;
+        if (!alt.every((x) => toks.some((y) => y === x || y.indexOf(x) === 0))) return;
+        const k = norm(m);
+        let r = 5;
+        if (k === altJoin) r = 3;
+        else if (toks[toks.length - 1] === altJoin) r = 4;
+        if (best < 0 || r < best) { best = r; name = m; }
+      });
+    }
+  }
+  /* خطة تالتة: مطابقة بالكود لو الاسم مش مطابق حرفيًا
      (مثال: «Y8 Pro» بكلمة زيادة بتقابل موديل «Y8P» بنفس الكود y8) */
   if (best < 0) {
     const qc = cCodesOf(q);
@@ -2775,7 +2793,7 @@ function cMatch(models, q) {
       (models || []).forEach((m) => {
         const mc = cCodesOf(m);
         if (!mc.some((c) => qc.indexOf(c) >= 0)) return;
-        if (best < 0) { best = 1; name = m; }
+        if (best < 0) { best = 6; name = m; }
       });
     }
   }
@@ -2945,6 +2963,22 @@ function cCardSpr(e) {
 }
 
 /* ---- نتايج البحث جوه كل قسم ---- */
+/* أقوى درجة مطابقة الأول: الاسم الكامل بالظبط > آخر كلمة > بداية الكلمات > الفولد > الكود.
+   كده كل حرف بيزوّد بيضيّق النتايج، والاسم الكامل بيرجّع الموديل ده لوحده،
+   وتحته سطر «فيه N نتيجة قريبة — دوس تشوفها» لو فيه درجات أضعف. */
+function cView(rows) {
+  const all = rows || [];
+  if (!all.length) return { show: [], moreBtn: '' };
+  let best = 99;
+  all.forEach((r) => { if (r.rank < best) best = r.rank; });
+  const rest = all.filter((r) => r.rank > best);
+  const expanded = !!CP.more;
+  const show = (expanded || !rest.length) ? all : all.filter((r) => r.rank === best);
+  const moreBtn = (!expanded && rest.length)
+    ? '<div style="margin:0 0 10px"><button class="btn btn-sm" data-cmore="1">فيه ' + nf(rest.length) + ' نتيجة قريبة — دوس تشوفها</button></div>'
+    : '';
+  return { show: show, moreBtn: moreBtn };
+}
 function cResults(ty, q) {
   const t = cTokens(q);
   if (t.hint.some((h) => C_NOBRAND.indexOf(h) >= 0)) {
@@ -2962,9 +2996,10 @@ function cResults(ty, q) {
       if (m) rows.push({ rank: m.rank, G: G, name: m.name });
     });
     rows.sort((a, b) => (a.rank - b.rank) || (a.name.length - b.name.length));
-    return rows.length
-      ? '<div class="sec"><h2>«' + esc(q) + '»</h2><span class="count">' + nf(rows.length) + ' شاشة متوافقة</span></div>' +
-        rows.slice(0, 30).map((r) => cCardScr(r.G, r.name)).join('')
+    const v = cView(rows);
+    return v.show.length
+      ? '<div class="sec"><h2>«' + esc(q) + '»</h2><span class="count">' + nf(v.show.length) + ' شاشة متوافقة</span></div>' +
+        v.moreBtn + v.show.slice(0, 30).map((r) => cCardScr(r.G, r.name)).join('')
       : '<div class="card"><div class="empty">مفيش موديل بالاسم ده في الشاشات. جرّب جزء من الاسم (مثال: A12 أو Note 10).</div></div>';
   }
   if (ty === 'bat') {
@@ -2975,9 +3010,10 @@ function cResults(ty, q) {
       if (m || cHitHead(e.code, q)) rows.push({ rank: m ? m.rank : 0, e: e });
     });
     rows.sort((a, b) => a.rank - b.rank);
-    return rows.length
-      ? '<div class="sec"><h2>«' + esc(q) + '»</h2><span class="count">' + nf(rows.length) + ' بطارية</span></div>' +
-        rows.slice(0, 30).map((r) => cCardBat(r.e)).join('')
+    const v = cView(rows);
+    return v.show.length
+      ? '<div class="sec"><h2>«' + esc(q) + '»</h2><span class="count">' + nf(v.show.length) + ' بطارية</span></div>' +
+        v.moreBtn + v.show.slice(0, 30).map((r) => cCardBat(r.e)).join('')
       : '<div class="card"><div class="empty">مفيش بطارية بالاسم ده. جرّب الموديل أو كود البطارية.</div></div>';
   }
   C_SPLIST.forEach((e) => {
@@ -2986,9 +3022,10 @@ function cResults(ty, q) {
     if (m || cHitHead(e.head, q)) rows.push({ rank: m ? m.rank : 0, e: e });
   });
   rows.sort((a, b) => a.rank - b.rank);
-  return rows.length
-    ? '<div class="sec"><h2>«' + esc(q) + '»</h2><span class="count">' + nf(rows.length) + ' قطعة</span></div>' +
-      rows.slice(0, 30).map((r) => cCardSpr(r.e)).join('')
+  const v = cView(rows);
+  return v.show.length
+    ? '<div class="sec"><h2>«' + esc(q) + '»</h2><span class="count">' + nf(v.show.length) + ' قطعة</span></div>' +
+      v.moreBtn + v.show.slice(0, 30).map((r) => cCardSpr(r.e)).join('')
     : '<div class="card"><div class="empty">مفيش قطعة بالاسم ده في الاسبير.</div></div>';
 }
 
@@ -4436,11 +4473,12 @@ document.addEventListener('click', (e) => {
   }
   if (t.closest('[data-close]')) { closeModal(); return; }
   const ct = t.closest('[data-ctype]');
-  if (ct) { CP.type = ct.getAttribute('data-ctype') || 'scr'; CP.q = ''; CP.brand = ''; render(); return; }
+  if (ct) { CP.type = ct.getAttribute('data-ctype') || 'scr'; CP.q = ''; CP.brand = ''; CP.more = false; render(); return; }
   const cb1 = t.closest('[data-cbrand]');
   if (cb1) { CP.brand = cb1.getAttribute('data-cbrand') || ''; CP.q = ''; render(); return; }
   if (t.closest('[data-cback]')) { CP.brand = ''; CP.q = ''; render(); return; }
   if (t.closest('[data-call]')) { CP.brand = ''; render(); return; }
+  if (t.closest('[data-cmore]')) { CP.more = true; refreshBody(); return; }
   const tab = t.closest('#tabs .tab');
   if (tab) {
     S.tab = tab.dataset.tab;
@@ -4829,7 +4867,7 @@ document.addEventListener('input', (e) => {
   }
   if (e.target.id === 'q') { S.q = e.target.value; refreshBody(); }
   if (e.target.id === 'mq') { S.mq = e.target.value; refreshBody(); }
-  if (e.target.id === 'cq') { CP.q = e.target.value; refreshBody(); return; }
+  if (e.target.id === 'cq') { CP.q = e.target.value; CP.more = false; refreshBody(); return; }
 });
 
 document.addEventListener('change', (e) => {
