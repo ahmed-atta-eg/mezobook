@@ -21,10 +21,10 @@
       "bytes": 1280283
     },
     "gerd_android": {
-      "version": "1.0.11",
-      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.11.apk",
-      "sha256": "b29e4a45ca8c2bd1076d2d0eae0c30b80a0751891a75c1480133543fdbdfb468",
-      "bytes": 649928
+      "version": "1.0.13",
+      "url": "https://ahmed-atta-eg.github.io/mezobook/dl/MezoGerd-1.0.13.apk",
+      "sha256": "363e45f0c4c5803b3324c83052af867ed1745e6331b068d43190fe31cefd3fc9",
+      "bytes": 645754
     }
   },
   "gerd_android": {
