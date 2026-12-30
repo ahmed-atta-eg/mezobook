@@ -68,6 +68,7 @@ textarea{height:auto;padding:10px 12px;resize:vertical}
 .search{flex:1;min-width:180px}
 /* البحث: الترتيب زي ما اتكتب بالظبط، والمحاذاة يمين على طول */
 #hq,#q,#cq,#mvq{direction:ltr;text-align:left;unicode-bidi:isolate}
+.nm{unicode-bidi:isolate}
 table{width:100%;border-collapse:collapse}
 .table-wrap{overflow-x:auto;border-radius:var(--r)}
 th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line2);font-size:13.5px}
@@ -811,7 +812,7 @@ const DAILY_KEEP = 3;
 let lastRingSig = '', lastRingAt = 0;
 /* بصمة النسخة: أي جهاز فتح نسخة قديمة بيتنضف ويتحمّل مخزون الشيت من جديد.
    ملاحظة: بعد ما المزامنة شغالة، التصفير ده آمن — البيانات بترجع من السيرفر في أول مزامنة. */
-const BUILD = 'sync-1-1798454223';
+const BUILD = 'sync-1-1798647000';
 /* قاعدة بيانات الجرد — مشروع مستقل تماماً عن جملة. المفتاح ده مفتاح عام (publishable) مخصص للنشر. */
 const SYNC_CFG = {
   url: 'https://pfeytmkiosifeqwmkjjo.supabase.co',
@@ -844,6 +845,11 @@ function searchNorm(v) {
 }
 const matches = (hay, q) => { const nq = searchNorm(q); return !nq || searchNorm(hay).indexOf(nq) >= 0; };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* اسم الصنف لازم يتعرض باتجاهه الصح: «13 promax» يفضل 13 الأول، والاسم العربي يفضل عربي. */
+function nm(v) { return '<span class="nm" dir="auto">' + esc(v) + '</span>'; }
+/* نفس الحكاية في النص العادي (توست / قوايم منسدلة) */
+function nmTxt(v) { return '\u2068' + String(v == null ? '' : v) + '\u2069'; }
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function dateAr(v) {
   if (!v) return '—';
@@ -948,7 +954,7 @@ function openTrash() {
     const t = S.trash[id];
     const pcs = +t.qty || 0;
     return `<tr>
-      <td class="t-main">${esc(t.name || '—')}</td>
+      <td class="t-main">${nm(t.name || '—')}</td>
       <td class="t-sub">${esc(t.brand || '')}</td>
       <td class="n">${nf(pcs)}</td>
       <td class="n">${nf(t.cost)}</td>
@@ -976,7 +982,7 @@ function restoreTrash(id) {
   delete S.trash[id];
   delete S.pushed.items[id];
   save(); closeModal(); render();
-  toast('رجع «' + (it.name || '') + '» بكميته ومبيعاته');
+  toast('رجع «' + nmTxt(it.name) + '» بكميته ومبيعاته');
 }
 function openBackups() {
   closeModal();
@@ -1620,7 +1626,7 @@ function openEditMoveModal(id) {
     <div class="modal-body">
       ${isCount
         ? `<div class="field"><label>الصنف</label><div class="t-sub">${esc(it ? it.name : '—')}</div></div>`
-        : `<div class="field"><label>الصنف</label><select id="em-item">${S.items.map((i) => `<option value="${i.id}"${i.id === m.itemId ? ' selected' : ''}>${esc(i.name)}${i.code ? ' · ' + esc(i.code) : ''} · متبقي ${nf(i.qty)}</option>`).join('')}</select></div>`}
+        : `<div class="field"><label>الصنف</label><select id="em-item">${S.items.map((i) => `<option value="${i.id}"${i.id === m.itemId ? ' selected' : ''}>${nmTxt(i.name)}${i.code ? ' · ' + nmTxt(i.code) : ''} · متبقي ${nf(i.qty)}</option>`).join('')}</select></div>`}
       <div class="grid2">
         <div class="field"><label>الكمية</label><input id="em-qty" type="number" inputmode="decimal" value="${m.qty}"></div>
         ${isCount ? '' : `<div class="field"><label>${m.type === 'out' ? 'سعر البيع' : 'سعر الشراء'}</label><input id="em-price" type="number" inputmode="decimal" value="${m.price == null ? '' : m.price}"></div>`}
@@ -1715,7 +1721,7 @@ function undoCount(r) {
 function sellOne(id) {
   const it = byId(id);
   if (!it) return;
-  if ((+it.qty || 0) <= 0) { toast('مفيش متبقي من «' + it.name + '»'); return; }
+  if ((+it.qty || 0) <= 0) { toast('مفيش متبقي من «' + nmTxt(it.name) + '»'); return; }
   /* بيع بضغطة = يفتح شاشة البيع بالصنف جاهز، ويكتب السعر اللي بعت بيه بنفسه */
   S.mv = { itemId: it.id, type: 'out', q: '' };
   S.tab = 'move';
@@ -1739,7 +1745,7 @@ function openAddModal(id) {
   if (!it) return;
   const host = $('#modal-host');
   host.innerHTML = `<div class="modal"><div class="modal-card">
-    <div class="modal-head"><h3>إضافة كمية — ${esc(it.name)}</h3>
+    <div class="modal-head"><h3>إضافة كمية — ${nm(it.name)}</h3>
       <button class="btn btn-sm" style="margin-inline-start:auto" data-close>✕</button></div>
     <div class="modal-body">
       <div class="t-sub">المتبقي دلوقتي: <b>${nf(it.qty)}</b> · الشراء ${nf(boughtOf(it))} · اتباع ${nf(soldOf(it))}</div>
@@ -1963,7 +1969,7 @@ function viewCountBody() {
       const cv = cntVal(i);
       return `<div class="cnt-row${Object.prototype.hasOwnProperty.call(S.counted, i.id) ? ' done' : ''}" data-row="${i.id}">
         <div class="cnt-head">
-          <div class="cnt-name">${esc(i.name)}${i.code ? ' <span class="t-sub">· ' + esc(i.code) + '</span>' : ''}</div>
+          <div class="cnt-name">${nm(i.name)}${i.code ? ' <span class="t-sub">· ' + esc(i.code) + '</span>' : ''}</div>
           <div class="cnt-sys">النظام <b>${nf(cntBase(i))}</b>${Math.abs((+i.qty || 0) - cntBase(i)) > 1e-9 ? ` <span class="t-sub">(بقى ${nf(i.qty)})</span>` : ''}</div>
         </div>
         <div class="cnt-inline">
@@ -1984,7 +1990,7 @@ function printCountSheet(sec, brand) {
   const list = secList(sec).filter((i) => brandOf(i) === brand);
   printHost(`<h1>ورقة جرد — ${esc(brand)} (${esc(sec)})</h1><div class="p-sub">${dateAr(today())} · ${nf(list.length)} صنف</div>
     <table><thead><tr><th>الصنف</th><th>عدد النظام</th><th>العدد اللي عدّيته</th><th>الفرق</th></tr></thead>
-    <tbody>${list.map((i) => { const c = S.counted[i.id]; return `<tr><td>${esc(i.name)}${i.code ? ' · ' + esc(i.code) : ''}</td><td>${nf(i.qty)}</td><td>${c ? nf(c.q) : ''}</td><td>${c ? nf((+c.q || 0) - (+i.qty || 0)) : ''}</td></tr>`; }).join('')}</tbody></table>
+    <tbody>${list.map((i) => { const c = S.counted[i.id]; return `<tr><td>${nm(i.name)}${i.code ? ' · ' + esc(i.code) : ''}</td><td>${nf(i.qty)}</td><td>${c ? nf(c.q) : ''}</td><td>${c ? nf((+c.q || 0) - (+i.qty || 0)) : ''}</td></tr>`; }).join('')}</tbody></table>
     <div class="p-note">الفرق = العدد اللي عدّيته − عدد النظام. الجرد بيسجل حركة باسم «جرد» على الصنف.</div>`);
 }
 
@@ -2072,7 +2078,7 @@ function homeBody() {
   <div class="card table-wrap" style="margin-bottom:16px"><table class="q-table">
     <thead><tr><th>الصنف</th><th class="c-brand">الماركة</th><th class="n">المتبقي</th><th class="n">سعر البيع</th><th class="n">سعر الشراء</th><th class="n c-total">الإجمالي</th><th></th></tr></thead>
     <tbody>${searchAllItems(S.hq).slice(0, 40).map((i) => `<tr>
-      <td class="t-main c-name">${esc(i.name)}</td>
+      <td class="t-main c-name">${nm(i.name)}</td>
       <td class="t-sub c-brand">${esc(brandOf(i))}</td>
       <td class="n c-qty"><b>${nf(i.qty)}</b></td>
       <td class="n c-sell">${i.sell ? nf(i.sell) : '<span class="t-sub">—</span>'}</td>
@@ -2206,7 +2212,7 @@ function sectionBrandCards(sec) {
 function itemListRow(i, opts) {
   const o = opts || {};
   return `<tr>
-      <td class="t-main c-name">${esc(i.name)}${i.code ? ' <span class="t-sub">· ' + esc(i.code) + '</span>' : ''}</td>
+      <td class="t-main c-name">${nm(i.name)}${i.code ? ' <span class="t-sub">· ' + esc(i.code) + '</span>' : ''}</td>
       <td class="t-sub c-meta">${esc(i.section || '—')}${i.brand && !o.grouped ? ' · ' + esc(i.brand) : ''}</td>
       <td class="n c-qty"><b>${nf(i.qty)}</b>${isDone(i) ? ' <span class="pill red">خلص</span>' : ''}</td>
       ${o.showSell === false ? '' : `<td class="n c-sell">${i.sell ? nf(i.sell) : '<span class="t-sub">—</span>'}</td>`}
@@ -2356,7 +2362,7 @@ function searchResultsBody() {
   ${list.length ? `<div class="card table-wrap"><table class="items-table">
     <thead><tr><th>الصنف</th><th>القسم / الماركة</th><th class="n">المتبقي</th><th class="n">سعر البيع</th><th class="n">سعر الشراء</th><th></th></tr></thead>
     <tbody>${list.slice(0, 60).map((i) => `<tr>
-      <td class="t-main c-name">${esc(i.name)}${i.code ? ' <span class="t-sub">· ' + esc(i.code) + '</span>' : ''}</td>
+      <td class="t-main c-name">${nm(i.name)}${i.code ? ' <span class="t-sub">· ' + esc(i.code) + '</span>' : ''}</td>
       <td class="t-sub c-meta">${esc(i.section || '—')}${i.brand ? ' · ' + esc(i.brand) : ''}</td>
       <td class="n c-qty"><b>${nf(i.qty)}</b></td>
       <td class="n c-sell">${i.sell ? nf(i.sell) : '<span class="t-sub">—</span>'}</td>
@@ -2422,7 +2428,7 @@ function movesBody() {
     const it = byId(m.itemId);
     return `<tr${childOf != null ? ` class="inv-child" data-child="${childOf}" hidden` : ''}>
         <td class="t-sub">${dateAr(m.date)}${moveTime(m)}</td>
-        <td class="t-main">${esc(it ? it.name : 'صنف محذوف')}</td>
+        <td class="t-main">${nm(it ? it.name : 'صنف محذوف')}</td>
         <td>${moveLabel(m)}</td>
         <td class="n">${moveQtyText(m)}</td>
         <td class="n">${m.price == null ? '—' : nf(m.price)}</td>
@@ -2488,7 +2494,7 @@ function recentItems(n) {
 }
 function mvRowHtml(i) {
   return `<button class="mv-row" data-pick="${i.id}">
-    <span class="mv-row-main">${esc(i.name)}${i.code ? ' <span class="t-sub">· ' + esc(i.code) + '</span>' : ''}</span>
+    <span class="mv-row-main">${nm(i.name)}${i.code ? ' <span class="t-sub">· ' + esc(i.code) + '</span>' : ''}</span>
     <span class="t-sub">${esc(brandOf(i))}${i.section ? ' · ' + esc(i.section) : ''}</span>
     <span class="num">متبقي <b>${nf(i.qty)}</b></span>
     <span class="num t-sub">${nf(i.cost)}</span>
@@ -2560,7 +2566,7 @@ function viewMove() {
   <div class="mv-wrap">
     <div class="card mv-item">
       <div class="mv-item-head">
-        <div><div class="mv-item-name">${esc(it.name)}</div>
+        <div><div class="mv-item-name">${nm(it.name)}</div>
           <div class="t-sub">${esc(brandOf(it))}${it.section ? ' · ' + esc(it.section) : ''}${it.code ? ' · ' + esc(it.code) : ''}</div></div>
         <button class="btn btn-sm" id="mv-change">تغيير الصنف</button>
       </div>
@@ -2658,7 +2664,7 @@ function viewAcc() {
 
   ${top.length ? `<div class="sec"><h2>أكتر أصناف بتكسب</h2><span class="count">${esc(label)}</span></div>
   <div class="brands">${top.map((r) => `<div class="brand-tile top">
-    <div class="bt-name">${esc(r.name)}</div>
+    <div class="bt-name">${nm(r.name)}</div>
     <div class="bt-val num">${nf(r.profit)}<small>ج.م ربح</small></div>
     <div class="bt-foot">${nf(r.qty)} قطعة · بيع ${nf(r.sales)} · تكلفة ${nf(r.cost)}</div>
   </div>`).join('')}</div>` : ''}
@@ -2667,7 +2673,7 @@ function viewAcc() {
   ${rows.length ? `<div class="card table-wrap"><table>
     <thead><tr><th>الصنف</th><th class="n">القطع</th><th class="n">إجمالي البيع</th><th class="n">التكلفة</th><th class="n">الربح</th></tr></thead>
     <tbody>${rows.map((r) => `<tr>
-      <td class="t-main">${esc(r.name)}</td>
+      <td class="t-main">${nm(r.name)}</td>
       <td class="n">${nf(r.qty)}</td>
       <td class="n">${nf(r.sales)}</td>
       <td class="n">${nf(r.cost)}</td>
@@ -3771,7 +3777,7 @@ function invRowHtml(r, n) {
   const it = r.itemId ? byId(r.itemId) : null;
   let badge;
   if (r.mode === 'auto' && it) {
-    badge = `<div class="inv-match ok"><span class="pill ok">✓</span><button class="inv-link" data-inv-choose="${r.id}">${esc(it.name)}${it.code ? ' · ' + esc(it.code) : ''}</button></div>` +
+    badge = `<div class="inv-match ok"><span class="pill ok">✓</span><button class="inv-link" data-inv-choose="${r.id}">${nm(it.name)}${it.code ? ' · ' + esc(it.code) : ''}</button></div>` +
       (r.src && norm(r.src) !== norm(it.name) ? `<div class="inv-src">من الورقة: ${esc(r.src)}</div>` : '');
   } else if (r.unread) {
     badge = `<div class="inv-match"><span class="pill warn">مش مقروء</span><span class="inv-src" dir="ltr">${esc(r.raw || '')}</span></div>`;
@@ -3826,11 +3832,11 @@ function invPickPaint() {
   host.innerHTML = `<div class="modal"><div class="modal-card">
     <div class="modal-head"><h3>اختار الصنف المطابق</h3><button class="btn btn-sm" data-close="1">إغلاق</button></div>
     <div class="modal-body">
-      <div class="inv-pick-name">في الورقة: <b dir="ltr">${esc(r.name)}</b></div>
+      <div class="inv-pick-name">في الورقة: <b dir="auto">${esc(r.name)}</b></div>
       <input class="search inv-pick-q" id="inv-pick-q" type="text" placeholder="دوّر بالاسم أو الكود…" value="${esc(INV.q)}">
       <div class="inv-pick-list" id="inv-pick-list">${list.length ? list.map((i) => `
         <button class="inv-pick-row" data-inv-set="${r.id}" data-item="${i.id}">
-          <span class="t-main">${esc(i.name)}</span>
+          <span class="t-main">${nm(i.name)}</span>
           <span class="t-sub">${esc(i.code || '—')} · متبقي ${nf(i.qty)} · شراء ${nf(i.cost)}</span>
         </button>`).join('') : '<div class="empty">مفيش صنف شبيه — اعمله جديد</div>'}</div>
     </div>
@@ -3840,7 +3846,7 @@ function invPickPaint() {
     </div>
   </div></div>`;
   const qi = $('#inv-pick-q');
-  if (qi) { qi.addEventListener('input', () => { INV.q = qi.value; const box = $('#inv-pick-list'); if (box) box.innerHTML = invPickList().length ? invPickList().map((i) => `<button class="inv-pick-row" data-inv-set="${r.id}" data-item="${i.id}"><span class="t-main">${esc(i.name)}</span><span class="t-sub">${esc(i.code || '—')} · متبقي ${nf(i.qty)} · شراء ${nf(i.cost)}</span></button>`).join('') : '<div class="empty">مفيش صنف بالاسم ده</div>'; }); }
+  if (qi) { qi.addEventListener('input', () => { INV.q = qi.value; const box = $('#inv-pick-list'); if (box) box.innerHTML = invPickList().length ? invPickList().map((i) => `<button class="inv-pick-row" data-inv-set="${r.id}" data-item="${i.id}"><span class="t-main">${nm(i.name)}</span><span class="t-sub">${esc(i.code || '—')} · متبقي ${nf(i.qty)} · شراء ${nf(i.cost)}</span></button>`).join('') : '<div class="empty">مفيش صنف بالاسم ده</div>'; }); }
 }
 
 /* ---- الحفظ: حركة شراء واحدة فيها كل البنود ---- */
@@ -4039,7 +4045,7 @@ function printInvoiceSheet() {
     <table><thead><tr><th>#</th><th>الصنف</th><th>عندك</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
     <tbody>${rows.map((r, n) => {
       const it = r.itemId ? byId(r.itemId) : null;
-      return `<tr><td>${n + 1}</td><td>${esc(r.name)}</td><td>${esc(it ? it.name : 'صنف جديد')}</td>
+      return `<tr><td>${n + 1}</td><td>${nm(r.name)}</td><td>${nm(it ? it.name : 'صنف جديد')}</td>
         <td>${nf(r.qty)}</td><td>${nf(r.price)}</td><td>${nf((+r.qty || 0) * (+r.price || 0))}</td></tr>`;
     }).join('')}</tbody></table>
     <div class="p-tot">الإجمالي ${nf(T.sum)} ج.م · ${nf(T.pieces)} قطعة</div>`);
@@ -4124,7 +4130,7 @@ function openPriceModal(id) {
   const rows = priceRows(it);
   const host = $('#modal-host');
   host.innerHTML = `<div class="modal"><div class="modal-card">
-    <div class="modal-head"><h3>أسعار ${esc(it.name)}</h3>
+    <div class="modal-head"><h3>أسعار ${nm(it.name)}</h3>
       <button class="btn btn-sm" style="margin-inline-start:auto" data-close>✕</button></div>
     <div class="modal-body">
       <div class="mv-facts" style="margin-top:0;border-top:0;padding-top:0">
@@ -4154,7 +4160,7 @@ function openPriceModal(id) {
 
 function printPriceHistory(it) {
   const rows = priceRows(it);
-  printHost(`<h1>أسعار ${esc(it.name)}</h1><div class="p-sub">السعر الحالي ${nf(it.cost)} ج.م · ${dateAr(today())}</div>
+  printHost(`<h1>أسعار ${nm(it.name)}</h1><div class="p-sub">السعر الحالي ${nf(it.cost)} ج.م · ${dateAr(today())}</div>
     <table><thead><tr><th>التاريخ</th><th>السعر الجديد</th><th>كان</th><th>الفرق</th><th>إزاي</th></tr></thead>
     <tbody>${rows.map((r) => `<tr><td>${dateAr(r.d)}</td><td>${nf(r.p)}</td><td>${nf(r.from)}</td><td>${nf(+r.p - +r.from)}</td><td>${esc(r.src || 'شراء')}</td></tr>`).join('')}</tbody></table>
     <div class="p-note">قيمة المخزون بتتحسب بالسعر الحالي بس.</div>`);
@@ -4175,7 +4181,7 @@ function openItemCard(id) {
   const last = itemMoves(it.id).slice(0, 6);
   const pp = prevPrice(it);
   $('#modal-host').innerHTML = `<div class="modal"><div class="modal-card">
-    <div class="modal-head"><h3>${esc(it.name)}</h3>
+    <div class="modal-head"><h3>${nm(it.name)}</h3>
       <button class="btn btn-sm" style="margin-inline-start:auto" data-close>✕</button></div>
     <div class="modal-body">
       <div class="t-sub">${esc(brandOf(it))}${it.section ? ' · ' + esc(it.section) : ''}${it.code ? ' · كود ' + esc(it.code) : ''}</div>
@@ -4207,7 +4213,7 @@ function printItemCard(id) {
   if (!it) return;
   closeModal();                    /* الكارت يتقفل قبل الطباعة */
   const mv = itemMoves(it.id).slice(0, 12);
-  printHost(`<h1>جرد ومخزون — ${esc(it.name)}</h1>
+  printHost(`<h1>جرد ومخزون — ${nm(it.name)}</h1>
     <div class="p-sub">${esc(brandOf(it))}${it.section ? ' · ' + esc(it.section) : ''}${it.code ? ' · كود ' + esc(it.code) : ''} · ${dateAr(today())}</div>
     <table><tbody>
       <tr><th>المتبقي</th><td>${nf(it.qty)}</td><th>سعر الشراء</th><td>${nf(it.cost)}</td></tr>
@@ -4271,7 +4277,7 @@ function openMoveModal(type, itemId) {
     <div class="modal-body">
       <div class="field"><label>الصنف</label><select id="m-item">
         <option value="">اختار الصنف</option>
-        ${S.items.map((i) => `<option value="${i.id}"${i.id === itemId ? ' selected' : ''}>${esc(i.name)}${i.code ? ' · ' + esc(i.code) : ''} · متبقي ${nf(i.qty)}</option>`).join('')}
+        ${S.items.map((i) => `<option value="${i.id}"${i.id === itemId ? ' selected' : ''}>${nmTxt(i.name)}${i.code ? ' · ' + nmTxt(i.code) : ''} · متبقي ${nf(i.qty)}</option>`).join('')}
       </select></div>
       <div class="grid2">
         <div class="field"><label>الكمية</label><input id="m-qty" type="number" inputmode="decimal" value="1"></div>
@@ -4314,7 +4320,7 @@ function printCurrent() {
     const title = S.brand ? `${shop} — خلص · ${S.brand}` : `${shop} — أصناف خلصت`;
     printHost(`<h1>${esc(title)}</h1><div class="p-sub">${day} · ${nf(list.length)} صنف محتاج شراء</div>
       <table><thead><tr><th>الصنف</th><th>الماركة</th><th>سعر الشراء</th><th>آخر سعر بيع</th><th>آخر شراء</th></tr></thead>
-      <tbody>${list.map((i) => `<tr><td>${esc(i.name)}${i.code ? ' · ' + esc(i.code) : ''}</td><td>${esc(brandOf(i))}</td>
+      <tbody>${list.map((i) => `<tr><td>${nm(i.name)}${i.code ? ' · ' + esc(i.code) : ''}</td><td>${esc(brandOf(i))}</td>
         <td>${nf(i.cost)}</td><td>${+i.sell > 0 ? nf(i.sell) : '—'}</td><td>${lastInDate(i.id) ? dateAr(lastInDate(i.id)) : '—'}</td></tr>`).join('')}</tbody></table>
       <div class="p-tot">إجمالي ${nf(list.length)} صنف خلص${S.brand ? ' في ' + esc(S.brand) : ''} · قيمة الشراء لو رجعت بكمية ١ لكل واحد: ${nf(list.reduce((a, i) => a + (+i.cost || 0), 0))} ج.م</div>`);
     return;
@@ -4324,7 +4330,7 @@ function printCurrent() {
     if (S.brand) {
       printHost(`<h1>${shop} — ${esc(S.brand)}</h1><div class="p-sub">${day} · ${nf(list.length)} صنف · ${nf(list.reduce((a, i) => a + (+i.qty || 0), 0))} قطعة</div>
         <table><thead><tr><th>الصنف</th><th>القسم</th><th>الشراء</th><th>بيع</th><th>المتبقي</th><th>سعر الشراء</th><th>الإجمالي</th></tr></thead>
-        <tbody>${list.map((i) => `<tr><td>${esc(i.name)}${i.code ? ' · ' + esc(i.code) : ''}</td><td>${esc(i.section || '—')}</td>
+        <tbody>${list.map((i) => `<tr><td>${nm(i.name)}${i.code ? ' · ' + esc(i.code) : ''}</td><td>${esc(i.section || '—')}</td>
           <td>${nf(boughtOf(i))}</td><td>${nf(soldOf(i))}</td><td>${nf(i.qty)}</td><td>${nf(i.cost)}</td><td>${nf((+i.qty || 0) * (+i.cost || 0))}</td></tr>`).join('')}</tbody></table>
         <div class="p-tot">إجمالي ${esc(S.brand)}: ${nf(list.length)} صنف · ${nf(list.reduce((a, i) => a + (+i.qty || 0), 0))} قطعة متبقية · ${nf(valCost(list))} ج.م</div>`);
       return;
@@ -4339,7 +4345,7 @@ function printCurrent() {
     printHost(`<h1>${shop} — الأصناف</h1><div class="p-sub">${day} · ${nf(list.length)} صنف · ${nf(list.reduce((a, i) => a + (+i.qty || 0), 0))} قطعة</div>
       ${groups.map((g) => `<h3 style="margin:12px 0 6px;font-size:14px">${esc(g.k)} <span style="font-weight:400;color:#666">— ${nf(g.list.length)} صنف · ${nf(g.list.reduce((a, i) => a + (+i.qty || 0), 0))} قطعة · ${nf(valCost(g.list))} ج.م</span></h3>
       <table><thead><tr><th>الصنف</th><th>الشراء</th><th>بيع</th><th>المتبقي</th><th>سعر الشراء</th><th>الإجمالي</th></tr></thead>
-      <tbody>${g.list.map((i) => `<tr><td>${esc(i.name)}${i.code ? ' · ' + esc(i.code) : ''}</td>
+      <tbody>${g.list.map((i) => `<tr><td>${nm(i.name)}${i.code ? ' · ' + esc(i.code) : ''}</td>
         <td>${nf(boughtOf(i))}</td><td>${nf(soldOf(i))}</td><td>${nf(i.qty)}</td><td>${nf(i.cost)}</td><td>${nf((+i.qty || 0) * (+i.cost || 0))}</td></tr>`).join('')}</tbody></table>`).join('')}
       <div class="p-tot">إجمالي قيمة المخزون بالتكلفة: ${nf(valCost(list))} ج.م · ${nf(list.length)} صنف · ${nf(list.reduce((a, i) => a + (+i.qty || 0), 0))} قطعة متبقية</div>`);
     return;
@@ -4373,7 +4379,7 @@ function printCurrent() {
         <tr><th>عدد القطع المباعة</th><td>${nf(T.qty)}</td></tr>
       </tbody></table>
       ${rows.length ? `<table style="margin-top:10px"><thead><tr><th>الصنف</th><th>القطع</th><th>إجمالي البيع</th><th>التكلفة</th><th>الربح</th></tr></thead>
-      <tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${nf(r.qty)}</td><td>${nf(r.sales)}</td><td>${nf(r.cost)}</td><td>${nf(r.profit)}</td></tr>`).join('')}</tbody></table>` : ''}
+      <tbody>${rows.map((r) => `<tr><td>${nm(r.name)}</td><td>${nf(r.qty)}</td><td>${nf(r.sales)}</td><td>${nf(r.cost)}</td><td>${nf(r.profit)}</td></tr>`).join('')}</tbody></table>` : ''}
       <div class="p-note">محسوبة من الحركات اللي فيها سعر.</div>`);
     return;
   }
@@ -4400,14 +4406,14 @@ function printCurrent() {
     <table class="p-two"><thead><tr><th>الصنف</th><th>الكمية</th><th>الصنف</th><th>الكمية</th><th>الصنف</th><th>الكمية</th><th>الصنف</th><th>الكمية</th></tr></thead>
       <tbody>${(() => {
         const rows = [];
-        const cell = (i) => i ? `<td>${esc(i.name)}${i.code ? ' · ' + esc(i.code) : ''}</td><td class="p-qty">${nf(i.qty)}</td>` : '<td></td><td></td>';
+        const cell = (i) => i ? `<td>${nm(i.name)}${i.code ? ' · ' + esc(i.code) : ''}</td><td class="p-qty">${nf(i.qty)}</td>` : '<td></td><td></td>';
         for (let k = 0; k < lowList.length; k += 4) {
           rows.push(`<tr>${cell(lowList[k])}${cell(lowList[k + 1])}${cell(lowList[k + 2])}${cell(lowList[k + 3])}</tr>`);
         }
         return rows.join('');
       })()}</tbody></table>` : ''}
     ${doneItems.length ? `<h2>أصناف خلصت <span class="p-hint">— الكمية صفر (${nf(doneItems.length)} صنف)</span></h2>
-    <div class="p-cols">${doneItems.map((i) => `<span>${esc(i.name)}${i.code ? ' · ' + esc(i.code) : ''} <em>· ${esc(brandOf(i))}</em></span>`).join('')}</div>` : ''}
+    <div class="p-cols">${doneItems.map((i) => `<span>${nm(i.name)}${i.code ? ' · ' + esc(i.code) : ''} <em>· ${esc(brandOf(i))}</em></span>`).join('')}</div>` : ''}
     <div class="p-note">الأرقام محسوبة من الكميات والأسعار المسجلة على الجهاز.</div>`);
 }
 
@@ -4572,7 +4578,7 @@ document.addEventListener('click', (e) => {
     if (backHome) S.tab = 'home';        /* رجع لنتايج البحث اللي جه منها */
     render();
     const q2 = $('#mvq'); if (q2) q2.focus();
-    toast((type === 'out' ? 'اتباع ' : 'اتشرى ') + nf(qty) + ' ' + it.name + ' · المتبقي ' + nf(r.it.qty), () => { undoMove(r); render(); });
+    toast((type === 'out' ? 'اتباع ' : 'اتشرى ') + nf(qty) + ' ' + nmTxt(it.name) + ' · المتبقي ' + nf(r.it.qty), () => { undoMove(r); render(); });
     return;
   }
   const dBrand = t.closest('[data-done-brand]');
@@ -4678,7 +4684,7 @@ document.addEventListener('click', (e) => {
   if (del) {
     const it = byId(del.dataset.delItem);
     if (!it) return;
-    askConfirm('تحذف «' + it.name + '»؟ الصنف هيختفي من الشاشات، ومبيعاته هتفضل في الحسابات، وتقدر ترجّعه من «المحذوفين».', () => {
+    askConfirm('تحذف «' + nmTxt(it.name) + '»؟ الصنف هيختفي من الشاشات، ومبيعاته هتفضل في الحسابات، وتقدر ترجّعه من «المحذوفين».', () => {
       S.trash = S.trash || {};
       S.trash[it.id] = Object.assign({}, it, { deleted: true });
       S.items = S.items.filter((x) => x.id !== it.id);
@@ -4720,7 +4726,7 @@ document.addEventListener('click', (e) => {
     const m = S.moves.find((x) => x.id === rv.dataset.revMove);
     if (!m) return;
     const it = byId(m.itemId);
-    const txt = (m.type === 'in' ? 'ترجّع الشراء' : 'ترجّع البيع') + ' «' + (it ? it.name : '') + '» (' + nf(m.qty) + ')؟ الكمية هترجع زي ما كانت، والحركة تفضل في السجل مكتوب عليها «متراجعة».';
+    const txt = (m.type === 'in' ? 'ترجّع الشراء' : 'ترجّع البيع') + ' «' + nmTxt(it ? it.name : '') + '» (' + nf(m.qty) + ')؟ الكمية هترجع زي ما كانت، والحركة تفضل في السجل مكتوب عليها «متراجعة».';
     askConfirm(txt, () => { reverseMove(m.id); });
     return;
   }
