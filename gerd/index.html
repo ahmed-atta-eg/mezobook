@@ -2011,21 +2011,41 @@ function autoDailyBackup() {
     try { const daily = dailyList(); while (daily.length > 1) { daily.shift(); try { localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); break; } catch (_) {} } } catch (_) {}
   }
 }
-function downloadSnapshot(snap, fname) {
-  const data = { app: 'gerd', version: 1, exportedAt: new Date().toISOString(), items: snap.items || [], moves: snap.moves || [], counted: snap.counted || {} };
-  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+async function saveBlob(blob, fname, desc, mime, ext) {
+  /* لو المكان اللي شغال فيه بيدعم فتح نافذة حفظ (كروم على اللاب، أو تطبيق الويندوز)، نفتحله مكان يختاره.
+     على الموبايل/أي بيئة مش بتدعمها، بنرجع للتنزيل العادي زي الأول. */
+  try {
+    if (window.showSaveFilePicker) {
+      const h = await window.showSaveFilePicker({ suggestedName: fname, types: [{ description: desc, accept: { [mime]: [ext] } }] });
+      const w = await h.createWritable();
+      await w.write(blob);
+      await w.close();
+      return 'picked';
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return 'cancel';
+    /* أي سبب تاني (مش مدعوم/مرفوض): نكمل بالتنزيل العادي */
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = fname;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return 'downloaded';
+}
+async function downloadSnapshot(snap, fname) {
+  const data = { app: 'gerd', version: 1, exportedAt: new Date().toISOString(), items: snap.items || [], moves: snap.moves || [], counted: snap.counted || {} };
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  return saveBlob(blob, fname, 'نسخة احتياطية — جرد ومخزون', 'application/json', '.json');
 }
 function stampOf(ts) {
   const d = new Date(ts);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
-function backupNow() {
-  downloadSnapshot({ items: S.items, moves: S.moves, counted: S.counted || {} }, 'نسخة-احتياطية-جرد-' + today() + '.json');
+async function backupNow() {
+  const r = await downloadSnapshot({ items: S.items, moves: S.moves, counted: S.counted || {} }, 'نسخة-احتياطية-جرد-' + today() + '.json');
+  if (r === 'cancel') { toast('اتلغى الحفظ'); return; }
+  if (r === 'picked') { toast('اتحفظت في المكان اللي اخترته'); return; }
   toast('اتنزلت النسخة الاحتياطية (ملف JSON)');
 }
 function restoreFrom(text) {
@@ -4457,12 +4477,8 @@ function exportCsv() {
   }
   const csv = rows.map((r) => r.map((c) => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'جرد-' + name + '-' + today() + '.csv';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast('اتنزل ملف إكسيل');
+  saveBlob(blob, 'جرد-' + name + '-' + today() + '.csv', 'ملف إكسيل — جرد ومخزون', 'text/csv', '.csv')
+    .then((r) => { if (r === 'cancel') toast('اتلغى الحفظ'); else if (r === 'picked') toast('اتحفظ ملف إكسيل في المكان اللي اخترته'); else toast('اتنزل ملف إكسيل'); });
 }
 
 /* ---------- أحداث ---------- */
