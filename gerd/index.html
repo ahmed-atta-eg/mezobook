@@ -2706,15 +2706,15 @@ const C_TYPES = [
   { k: 'bat', t: 'بطاريات', ph: 'اكتب الموديل أو كود البطارية — مثال: A12 · BN59' },
   { k: 'spr', t: 'اسبير', ph: 'اكتب الموديل أو كود القطعة — مثال: A12 · PM8350C' }
 ];
-const C_BNAME = { 'Samsung': 'سامسنج', 'Xiaomi': 'شاومي', 'Honor': 'هونر', 'Huawei': 'هواوي', 'Oppo': 'اوبو', 'Realme': 'ريلمي', 'Vivo': 'فيفو', 'Infinix/Tecno/itel': 'انفينكس / تكنو / ايتل' };
+const C_BNAME = { 'Samsung': 'سامسنج', 'Xiaomi': 'شاومي', 'Honor': 'هونر', 'Huawei': 'هواوي', 'Oppo': 'اوبو', 'Realme': 'ريلمي', 'Vivo': 'فيفو', 'Infinix/Tecno/itel': 'انفينكس / تكنو / ايتل', 'Apple': 'ايفون' };
 const cBName = (b) => C_BNAME[b] || b;
 const C_BW = ['samsung', 'galaxy', 'xiaomi', 'redmi', 'poco', 'mi', 'honor', 'huawei', 'nova', 'oppo', 'realme', 'vivo', 'iqoo', 'infinix', 'tecno', 'itel', 'iphone', 'apple'];
 const C_BWSET = {};
 C_BW.forEach((w) => { C_BWSET[w] = 1; });
-const C_BA = { 'samsung': ['samsung', 'galaxy'], 'xiaomi': ['xiaomi', 'redmi', 'poco', 'mi'], 'infinix/tecno/itel': ['infinix', 'tecno', 'itel'], 'honor': ['honor'], 'huawei': ['huawei', 'nova'], 'oppo': ['oppo'], 'realme': ['realme'], 'vivo': ['vivo', 'iqoo'] };
+const C_BA = { 'samsung': ['samsung', 'galaxy'], 'xiaomi': ['xiaomi', 'redmi', 'poco', 'mi'], 'infinix/tecno/itel': ['infinix', 'tecno', 'itel'], 'honor': ['honor'], 'huawei': ['huawei', 'nova'], 'oppo': ['oppo'], 'realme': ['realme'], 'vivo': ['vivo', 'iqoo'], 'apple': ['apple', 'iphone'] };
 const C_BYLOW = {};
 C_BRANDS.forEach((b) => { C_BYLOW[String(b).toLowerCase()] = b; });
-const C_NOBRAND = ['iphone', 'apple'];
+const C_NOBRAND = [];
 
 /* الشاشات: مجموعات موديلات بتاخد نفس الشاشة (مع دمج المتكرر بين أوبو وريلمي) */
 const C_GROUPS = (() => {
@@ -5391,16 +5391,35 @@ try {
    الملفات: data/compat-build.json (رقم الإصدار) و data/compat.json (البيانات).
    لو فيه إصدار أحدث: بننزّل، بنخزّن في localStorage، وبنعيد تحميل الصفحة مرة واحدة
    عشان الجداول تتبني بالبيانات الجديدة. لو مفيش نت أو حصل خطأ: المدفون شغال زي ما هو. */
+/* بيانات التوفيقات: بتيجي من الموقع الأول، ولو مفيش نت بترجع للنسخة اللي جوه التطبيق.
+   نفس الشكل القديم، بس المصدر بقى السيرفر مش الملف المحلي بس. */
+const COMPAT_NET = 'https://ahmed-atta-eg.github.io/mezobook/gerd/data/';
+function compatFetch(name, ms) {
+  const one = function (url, wait) {
+    return new Promise(function (res, rej) {
+      let done = false;
+      const t = setTimeout(function () { if (!done) { done = true; rej(new Error('timeout')); } }, wait);
+      fetch(url, { cache: 'no-store' }).then(function (r) {
+        if (done) return;
+        done = true; clearTimeout(t);
+        if (!r || !r.ok) return rej(new Error('http'));
+        return r.json().then(res, rej);
+      }).catch(function (e) { if (!done) { done = true; clearTimeout(t); rej(e); } });
+    });
+  };
+  return one(COMPAT_NET + name + '?t=' + Date.now(), ms || 5000)
+    .catch(function () { return one(name + '?t=' + Date.now(), 8000); });
+}
 function compatRefresh() {
   try {
-    fetch('data/compat-build.json?t=' + Date.now(), { cache: 'no-store' })
+    compatFetch('compat-build.json')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.v || j.v === COMPAT_BUILD) return null;
         var cur = null;
         try { cur = JSON.parse(localStorage.getItem('gerd-compat') || 'null'); } catch (e) { cur = null; }
         if (cur && cur.v === j.v) return null;
-        return fetch('data/compat.json?t=' + Date.now(), { cache: 'no-store' })
+        return compatFetch('compat.json')
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             if (!d || !d.sc || !d.bt) return null;
