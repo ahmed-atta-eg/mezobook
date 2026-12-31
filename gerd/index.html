@@ -2748,7 +2748,7 @@ const C_SPLIST = (() => {
 const cMToks = (m) => String(m == null ? '' : m).toLowerCase().split(/[^a-z0-9\u0621-\u064a]+/).filter(Boolean).map(norm).filter(Boolean);
 function cTokens(q) {
   const raw = String(q == null ? '' : q).toLowerCase().split(/[\s\/,،]+/).filter(Boolean);
-  const toks = raw.map(norm).filter(Boolean);
+  const toks = raw.map(searchNorm).filter(Boolean);
   return { req: toks.filter((t) => !C_BWSET[t]), hint: toks.filter((t) => C_BWSET[t]), all: toks };
 }
 function cHintBrands(t) {
