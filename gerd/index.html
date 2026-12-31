@@ -5413,14 +5413,12 @@ function compatFetch(name, ms) {
 function compatRefresh() {
   try {
     compatFetch('compat-build.json')
-      .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.v || j.v === COMPAT_BUILD) return null;
         var cur = null;
         try { cur = JSON.parse(localStorage.getItem('gerd-compat') || 'null'); } catch (e) { cur = null; }
         if (cur && cur.v === j.v) return null;
         return compatFetch('compat.json')
-          .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             if (!d || !d.sc || !d.bt) return null;
             try { localStorage.setItem('gerd-compat', JSON.stringify({ v: j.v, at: Date.now(), data: d })); } catch (e) { return null; }
