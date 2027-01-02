@@ -250,9 +250,9 @@ td.n,th.n{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mv-hint.warn{background:#FFF8E6;border:1px solid #F3E1B0;color:var(--amber);border-radius:11px;padding:10px 12px;margin:0 0 14px}
 .mv-go{width:100%;height:54px;font-size:17px;margin-top:14px;border-radius:14px}
 .acc-period{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.acc-period .acc-reset{margin-inline-start:auto;font-size:12.5px;padding:7px 12px}
-.acc-week-line{font-size:12.5px;color:var(--muted);margin:-5px 0 12px}
-.acc-week-line b{color:var(--ink);font-variant-numeric:tabular-nums}
+.acc-week-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-5px 0 12px;font-size:12.5px;color:var(--muted)}
+.acc-week-nav .acc-week-lbl b{color:var(--ink);font-variant-numeric:tabular-nums}
+.acc-week-nav .btn[disabled]{opacity:.35}
 .dfmt{font-size:11.5px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
 .acc-range{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin-bottom:14px}
 .pos{color:var(--brand)}
@@ -784,25 +784,9 @@ label.btn{cursor:pointer}
       return Promise.all(jobs);
     }
 
-    /* إعدادات صغيرة على السيرفر: صف واحد لكل مستخدم في جدول app_settings (value jsonb).
-       لو الجدول مش موجود أو الصلاحية مرفوضة، الطلب بيفشل بهدوء والتطبيق بيكمل على نسخة الجهاز. */
-    function getSetting() {
-      return rest('app_settings?select=value').then(function (rows) {
-        return (rows && rows.length) ? rows[0].value : null;
-      });
-    }
-    function setSetting(v) {
-      return rest('app_settings?on_conflict=user_id', {
-        method: 'POST',
-        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify([{ value: { week_start: String(v) }, updated_at: new Date().toISOString() }])
-      });
-    }
-
     return {
       signedIn: signedIn, user: user, signIn: signIn, signUp: signUp, signOut: signOut,
-      settings: settings, pull: pull, push: push, emailOf: emailOf,
-      getSetting: getSetting, setSetting: setSetting
+      settings: settings, pull: pull, push: push, emailOf: emailOf
     };
   }
 
@@ -946,24 +930,25 @@ function today() {
 }
 const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-/* ---------- بداية الأسبوع (تصفير الأسبوع) ----------
-   علامة تاريخ واحدة بس: مش بتلمس أي صنف ولا حركة ولا رصيد. بتتحفظ على السيرفر في
-   جدول app_settings (صف واحد لكل مستخدم) ونسخة على الجهاز عشان تشتغل من غير نت. */
-const WEEK_KEY = 'gerd-week-v1';
-const WEEK_DIRTY = 'gerd-week-dirty-v1';
-function weekOk(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }
-function weekLocalGet() { try { const v = localStorage.getItem(WEEK_KEY); return weekOk(v) ? String(v) : ''; } catch (e) { return ''; } }
-function weekLocalSet(v) { try { if (weekOk(v)) localStorage.setItem(WEEK_KEY, v); else localStorage.removeItem(WEEK_KEY); } catch (e) {} }
-function weekDirty() { try { return localStorage.getItem(WEEK_DIRTY) === '1'; } catch (e) { return false; } }
-function weekDirtySet(on) { try { if (on) localStorage.setItem(WEEK_DIRTY, '1'); else localStorage.removeItem(WEEK_DIRTY); } catch (e) {} }
-let WEEK_START = weekLocalGet();
-function weekBack(n) { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-/* مفيش تصفير محفوظ = آخر ٧ أيام (النهارده و٦ قبله) */
-function weekStartValue() { return weekOk(WEEK_START) ? WEEK_START : weekBack(6); }
-function weekClamp() { const t = today(); return weekStartValue() > t ? t : weekStartValue(); }
-function dayMonAr(v) { if (!weekOk(v)) return String(v || ''); const d = new Date(v + 'T12:00:00'); return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
-function weekRangeLabel(ws, t) { const y = today().slice(0, 4); return (String(ws).slice(0, 4) === y ? dayMonAr(ws) : dateAr(ws)) + ' – ' + dayMonAr(t); }
-function weekDays() { const a = new Date(weekClamp() + 'T12:00:00'), b = new Date(today() + 'T12:00:00'); return Math.round((b - a) / 86400000) + 1; }
+/* ---------- الأسبوع: ٧ أيام ثابتة بتبدأ السبت ----------
+   مفيش تصفير ومفيش تاريخ محفوظ: الأسبوع بيتحسب من تاريخ النهارده، فبيتغيّر
+   لوحده لما اليوم يتغيّر. offset=0 الأسبوع الحالي، 1 اللي فات، 2 اللي قبله... */
+function isoOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function weekStartSat(off) {
+  const d = new Date(today() + 'T12:00:00');
+  const back = (d.getDay() + 1) % 7;      /* السبت=6 → 0، الأحد=0 → 1 … الجمعة=5 → 6 */
+  d.setDate(d.getDate() - back - 7 * (+off || 0));
+  return isoOf(d);
+}
+function weekEndOf(start) { const d = new Date(start + 'T12:00:00'); d.setDate(d.getDate() + 6); return isoOf(d); }
+/* «2 – 8 يناير» لو نفس الشهر، وغير كده «26 ديسمبر – 1 يناير» */
+function weekRangeLabel(ws, we) {
+  const a = new Date(ws + 'T12:00:00'), b = new Date(we + 'T12:00:00'), y = today().slice(0, 4);
+  const ya = String(ws).slice(0, 4) === y ? '' : ' ' + a.getFullYear();
+  const yb = String(we).slice(0, 4) === y ? '' : ' ' + b.getFullYear();
+  if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return a.getDate() + ' – ' + b.getDate() + ' ' + MONTHS[b.getMonth()] + yb;
+  return a.getDate() + ' ' + MONTHS[a.getMonth()] + ya + ' – ' + b.getDate() + ' ' + MONTHS[b.getMonth()] + yb;
+}
 
 /* ---------- التاريخ يوم/شهر/سنة ----------
    خانة التاريخ في المتصفح بتتعرض بتنسيق الجهاز (شهر/يوم/سنة)، فبنكتب التاريخ
@@ -1450,33 +1435,12 @@ function isolatePush(b) {
   });
 }
 
-/* بداية الأسبوع على السيرفر: اللي اتعمل على الجهاز (dirty) هو الأحدث وبيطلع الأول */
-function flushWeekStart() {
-  if (!DB || !DB.signedIn() || !weekDirty() || !weekOk(WEEK_START)) return Promise.resolve();
-  const v = WEEK_START;
-  return DB.setSetting(v).then(function () {
-    if (WEEK_START === v) weekDirtySet(false);
-  }).catch(function () {});
-}
-function pullWeekStart() {
-  if (!DB || !DB.signedIn()) return Promise.resolve();
-  if (weekDirty()) return flushWeekStart();
-  return DB.getSetting().then(function (obj) {
-    const d = String((obj && obj.week_start) || '').slice(0, 10);
-    if (!weekOk(d) || d === WEEK_START) return;
-    WEEK_START = d;
-    weekLocalSet(d);
-    if (S.tab === 'acc') renderSafe();
-  }).catch(function () {});
-}
-
 function syncNow(opts) {
   const quiet = !!(opts && opts.quiet);
   if (!DB || !DB.signedIn() || syncBusy) return Promise.resolve();
   syncBusy = true;
   const fp0 = JSON.stringify([S.items, S.moves, S.counted || {}]);
   if (!quiet) setSync('syncing');
-  pullWeekStart();
   return DB.pull().then((remote) => {
     if (!DB || !DB.signedIn()) return;
     const ri = new Map((remote.items || []).map((r) => [r.id, r]));
@@ -2777,7 +2741,7 @@ function viewMove() {
 function accPeriod() {
   const p = S.acc.period, t = today();
   if (p === 'day') return [t, t, 'النهارده'];
-  if (p === 'week') { const ws = weekClamp(); return [ws, t, 'الأسبوع · ' + weekRangeLabel(ws, t)]; }
+  if (p === 'week') { const ws = weekStartSat(S.acc.weekOff || 0), we = weekEndOf(ws); return [ws, we, 'الأسبوع · ' + weekRangeLabel(ws, we)]; }
   if (p === 'month') return [t.slice(0, 8) + '01', t, 'الشهر ده'];
   if (p === 'range') { const f = S.acc.from || t, to = S.acc.to || t; return [f, to, dateAr(f) + ' → ' + dateAr(to)]; }
   return ['', '', 'كل الفترة'];
@@ -2813,14 +2777,18 @@ function viewAcc() {
     .sort((a, b) => b.profit - a.profit || b.sales - a.sales);
   const top = rows.filter((r) => r.profit > 0).slice(0, 5);
   const chips = [['day', 'النهارده'], ['week', 'الأسبوع'], ['month', 'الشهر ده'], ['range', 'من تاريخ لتاريخ'], ['all', 'كل الفترة']];
+  const woff = S.acc.weekOff || 0;
+  const wS = weekStartSat(woff), wE = weekEndOf(wS);
   return `
   <div class="acc-period">
     ${chips.map(([k, v]) => `<button class="chip${S.acc.period === k ? ' on' : ''}" data-acc="${k}">${v}</button>`).join('')}
-    <button class="btn btn-sm acc-reset" id="acc-reset-week">تصفير الأسبوع</button>
   </div>
-  ${S.acc.period === 'week' ? `<div class="acc-week-line">الفترة: <b>${esc(weekRangeLabel(weekClamp(), today()))}</b>${
-    weekDays() > 7 ? ` <span>· أطول من أسبوع (من آخر تصفير)</span>` : ''}${
-    weekOk(WEEK_START) ? '' : ` <span>· مفيش تصفير لسه، آخر ٧ أيام</span>`}</div>` : ''}
+  ${S.acc.period === 'week' ? `<div class="acc-week-nav">
+    <button class="btn btn-sm" data-week-nav="prev" title="الأسبوع اللي فات">›</button>
+    <span class="acc-week-lbl">الفترة: <b>${esc(weekRangeLabel(wS, wE))}</b>${woff ? ' <span>· أسبوع قديم</span>' : ''}</span>
+    <button class="btn btn-sm" data-week-nav="next" title="الأسبوع اللي بعده"${woff ? '' : ' disabled'}>‹</button>
+    ${woff ? `<button class="btn btn-sm" id="acc-week-now">الأسبوع الحالي</button>` : ''}
+  </div>` : ''}
   ${S.acc.period === 'range' ? `<div class="acc-range">
     <div class="field"><label>من</label><input id="acc-from" type="date" value="${esc(S.acc.from || today())}"></div>
     <div class="field"><label>لـ</label><input id="acc-to" type="date" value="${esc(S.acc.to || today())}"></div>
@@ -4728,18 +4696,14 @@ document.addEventListener('click', (e) => {
   }
   const accChip = t.closest('[data-acc]');
   if (accChip) { S.acc.period = accChip.getAttribute('data-acc'); render(); return; }
-  if (t.closest('#acc-reset-week')) {
-    askConfirm('تصفير الأسبوع؟ حسابات الأسبوع هتبدأ من النهارده. الأصناف والحركات والأرصدة زي ما هي — ده تاريخ بداية بس.', () => {
-      WEEK_START = today();
-      weekLocalSet(WEEK_START);
-      weekDirtySet(true);
-      S.acc.period = 'week';
-      render();
-      flushWeekStart();
-      toast('اتصفّر الأسبوع — الحسابات من ' + dateAr(WEEK_START));
-    });
+  const wnav = t.closest('[data-week-nav]');
+  if (wnav) {
+    const cur = S.acc.weekOff || 0;
+    const next = wnav.getAttribute('data-week-nav') === 'prev' ? Math.min(260, cur + 1) : Math.max(0, cur - 1);
+    if (next !== cur) { S.acc.weekOff = next; render(); }
     return;
   }
+  if (t.closest('#acc-week-now')) { S.acc.weekOff = 0; render(); return; }
   if (t.closest('#mv-confirm')) {
     const it = byId(S.mv.itemId);
     if (!it) return;
