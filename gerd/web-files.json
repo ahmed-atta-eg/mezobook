@@ -1,0 +1,53 @@
+{
+ "build": "sync-2-1798895957",
+ "files": {
+  "index.html": {
+   "size": 462778,
+   "sha256": "9a407526d44a655b2e9e027076919ae1c5d1103e2eb89b4678b046bd21e0ba26"
+  },
+  "app-version.json": {
+   "size": 264,
+   "sha256": "c30c1aa243ef68e51d0d9d50736c047c45b8ef6bce0ad01646220be9f75f56ba"
+  },
+  "web-build.json": {
+   "size": 18,
+   "sha256": "d66935cac27ddf8b1a94c5d86b2b7cbfabae41bbe7e7ecad3873d34fb967e28d"
+  },
+  "manifest.webmanifest": {
+   "size": 648,
+   "sha256": "bb1c7cd97851a0dcc88ba327f160c695be19718d272ab0eb1e77bc025b1b2853"
+  },
+  "compat.json": {
+   "size": 66556,
+   "sha256": "54693270245c48799ee8a0d96f65095e1c057278b078a75757f4217fa4f0b736"
+  },
+  "compat-build.json": {
+   "size": 105,
+   "sha256": "5eec918892b0076d6b94c975c2e4efec88ab486f1d104d7a15dd9c2ca2ac6f2c"
+  },
+  "data/compat.json": {
+   "size": 66556,
+   "sha256": "54693270245c48799ee8a0d96f65095e1c057278b078a75757f4217fa4f0b736"
+  },
+  "data/compat-build.json": {
+   "size": 105,
+   "sha256": "5eec918892b0076d6b94c975c2e4efec88ab486f1d104d7a15dd9c2ca2ac6f2c"
+  },
+  "icons/icon-180.png": {
+   "size": 8907,
+   "sha256": "db3065ab18ea19317ed19be1a75b7a333e995407b6dfa17ab2b9a675aa34c17d"
+  },
+  "icons/icon-512.png": {
+   "size": 14447,
+   "sha256": "2a1f8767214c033d5cdb0c1e863616bf35b56f05b8453cb552a174d1006ab7ab"
+  },
+  "vendor/pdf/pdf.min.js": {
+   "size": 377116,
+   "sha256": "978fd1b2d134a98e98966186a97777bebf87d8e770dadab1ece3687e21a5aa6c"
+  },
+  "vendor/pdf/pdf.worker.min.js": {
+   "size": 1133660,
+   "sha256": "38cde5311957b86bc3669f93e7d2566de333a90055ed6635bef60d9bf00e96f2"
+  }
+ }
+}
