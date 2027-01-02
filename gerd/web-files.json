@@ -1,17 +1,17 @@
 {
- "build": "sync-2-1798895957",
+ "build": "sync-2-1798899139",
  "files": {
   "index.html": {
-   "size": 462778,
-   "sha256": "9a407526d44a655b2e9e027076919ae1c5d1103e2eb89b4678b046bd21e0ba26"
+   "size": 470181,
+   "sha256": "3840e4e9c70d7110c1875b66be2e573392294e8a4bbc741aa3634ef3a8f97d50"
   },
   "app-version.json": {
    "size": 264,
-   "sha256": "c30c1aa243ef68e51d0d9d50736c047c45b8ef6bce0ad01646220be9f75f56ba"
+   "sha256": "fd9a4fb4f4451c4c71751617a5706883eb4ed28e0818f5300ce3af9bfa6b5ea2"
   },
   "web-build.json": {
    "size": 18,
-   "sha256": "d66935cac27ddf8b1a94c5d86b2b7cbfabae41bbe7e7ecad3873d34fb967e28d"
+   "sha256": "501a618591450d060c48f632c6658c7e6c91a94be6fb8fc75a4ad78df6e9f58b"
   },
   "manifest.webmanifest": {
    "size": 648,
