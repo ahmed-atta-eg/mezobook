@@ -860,10 +860,11 @@ function arKey(v) {
     const c = w.replace(/^[^0-9a-z\u0621-\u064A]+/, '');
     return (c.length > 3 && c.slice(0, 2) === 'ال') ? c.slice(2) : c;
   }).join('');
-  return s.replace(/[^0-9a-z\u0621-\u064A]/g, '');
+  /* النقطة بين رقمين جزء من الرقم: «2.2» تفضل ٢٫٢ مش ٢٢ */
+  return s.replace(/[^0-9a-z\u0621-\u064A.]/g, '');
 }
-/* الكلمة بتتقسم حتت: حروف / أرقام، والأرقام بتتقارن بقيمتها */
-function arTokens(v) { const k = arKey(v); return k ? k.match(/\d+|\D+/g) : []; }
+/* الكلمة بتتقسم حتت: حروف / أرقام، والأرقام بتتقارن بقيمتها (والكسور زي 2.2 بتفضل كسر) */
+function arTokens(v) { const k = arKey(v); return k ? k.match(/\d+(?:\.\d+)?|\D+/g) : []; }
 function cmpTokens(ta, tb) {
   const n = Math.min(ta.length, tb.length);
   for (let k = 0; k < n; k++) {
